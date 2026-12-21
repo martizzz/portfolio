@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Martí Díaz — UX Researcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#fff;color:#000;overflow:hidden}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;font-weight:800}
+  #mass{position:fixed;inset:0;overflow:hidden;filter:url(#bleed)}
+  #mass span{position:absolute;white-space:nowrap;line-height:.8;letter-spacing:-.04em;user-select:none}
+  @keyframes breathe{from{transform:scale(.8)}to{transform:scale(1.3)}}
+  /* bloque del nombre: el nombre queda centrado y la intro se despliega debajo */
+  .id{position:fixed;left:62%;right:5%;top:calc(50% - 1.12em);font-size:clamp(20px,2.6vw,34px);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif}
+  .id h1{margin:0;font:inherit;font-weight:600;line-height:1.12;letter-spacing:-.02em;cursor:default;outline:none;width:max-content}
+  .id h1 b{display:block;font-weight:600}
+  .intro{margin:1.1em 0 0;max-width:30em;font-size:clamp(13px,1vw,15px);font-weight:400;line-height:1.5;
+         letter-spacing:0;min-height:0;visibility:hidden}
+  .intro.on{visibility:visible}
+  .intro .scr{filter:url(#bleed-sm);color:#000}
+  @media (max-width:700px){
+    .id{left:6%;right:6%;top:auto;bottom:6%;display:flex;flex-direction:column-reverse;align-items:flex-end;text-align:right}
+    .id h1{background:#fff;padding:.2em .3em}
+    .intro{margin:0 0 1em;background:#fff;padding:.4em .5em;max-height:55vh;overflow:auto}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="bleed" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <!-- bordes irregulares como tinta sobre papel -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <!-- la tinta se expande y se funde -->
+    <feGaussianBlur in="d" stdDeviation="1.1" result="b"/>
+    <feComponentTransfer in="b" result="t">
+      <feFuncA type="linear" slope="3.2" intercept="-1.1"/>
+    </feComponentTransfer>
+    <!-- grano fino en el borde -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="g"/>
+    <feDisplacementMap in="t" in2="g" scale="3" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+  <!-- versión fina del sangrado para los caracteres que aún se están descodificando -->
+  <filter id="bleed-sm" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="0.7" result="b"/>
+    <feComponentTransfer in="b"><feFuncA type="linear" slope="2.6" intercept="-.5"/></feComponentTransfer>
+  </filter>
+</svg>
+<div id="mass" aria-hidden="true"></div>
+<div class="id" id="id">
+  <h1 id="name" tabindex="0" aria-describedby="intro"><b>Martí Díaz</b><b>UX Researcher</b></h1>
+  <p class="intro" id="intro">I'm a <strong>UX researcher</strong> based in Barcelona. I'm interested in the gap between how things are designed and <strong>how people actually use them</strong>. Most of my work happens before anything gets designed: <strong>listening, observing, asking why</strong>, and turning what I find into <strong>decisions a team can act on</strong>. I come from a background in <strong>communication and visual design</strong>, so I like research that doesn't stay in a report: it ends up <strong>shaping the product</strong>.</p>
+</div>
+<script>
+const en=["insight","users","empathy","interview","hypothesis","context","patterns","needs","observe","listen","synthesis","journey","usability","why","testing","findings","behavior","motivation","friction","validate"];
+// palabras en otras escrituras (cirílico, griego, japonés, coreano, hindi, tailandés, armenio, georgiano)
+const other=["исследование","пользователь","σύνθεση","ενσυναίσθηση","ユーザー","調査","観察","インサイト","사용자","인터뷰","통찰","अनुसंधान","उपयोगकर्ता","ผู้ใช้","การวิจัย","օգտատեր","მომხმარებელი","ἀλήθεια","необходимость","συμπεριφορά"];
+const swap="жщфюяыэπΩλξψδΣ字目耳心学가나한ñçøåßđħłœ".split("");
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const pick=()=>{
+  if(rnd()<.4) return other[Math.floor(rnd()*other.length)];
+  // palabra inglesa con alguna letra sustituida por otro alfabeto
+  return [...en[Math.floor(rnd()*en.length)]].map(c=>rnd()<.12?swap[Math.floor(rnd()*swap.length)]:c).join("");
+};
+function build(){
+  s=7;const m=document.getElementById("mass");m.innerHTML="";
+  const W=innerWidth,H=innerHeight,fs=Math.max(26,Math.round(H/16));
+  const step=fs*.62, rows=Math.ceil(H/step)+3;
+  for(let r=-1;r<rows;r++){
+    const layers=3+Math.floor(rnd()*3);
+    for(let l=0;l<layers;l++){
+      const target=W*(.12+rnd()*.5)*(l===0?1.1:1); // alcance horizontal
+      let x=-W*.1-rnd()*W*.1, t="";
+      const sp=document.createElement("span");
+      let out=[];
+      while(out.join("").length*fs*.5<target+W*.15){out.push(pick());}
+      sp.textContent=out.join("");
+      sp.style.cssText=`left:${x+rnd()*W*.12}px;top:${r*step-fs*.2}px;font-size:${fs*(.9+rnd()*.25)}px`;
+      m.appendChild(sp);
+    }
+  }
+  // recorta cada fragmento para que la densidad decaiga hacia la derecha
+  // límite derecho: no pasar del bloque del nombre (con margen), teniendo en cuenta que crecen hasta 1.3x
+  const idBox=document.getElementById("id");
+  const maxRight = W>700 ? idBox.getBoundingClientRect().left - W*.04 : W;
+  const GROW=1.3;
+  [...m.children].forEach(sp=>{
+    const lim=Math.min(maxRight, W*(.18+rnd()*.5));
+    const left=parseFloat(sp.style.left);
+    sp.style.width=Math.max(40,(lim-left)/GROW)+"px";sp.style.overflow="hidden";
+    // animación: escritura + crecer/decrecer
+    sp.dataset.t=sp.textContent;
+    const spd=5+rnd()*7, hold=4000+rnd()*8000;   // caracteres/s, pausa (ms)
+    sp.dataset.speed=spd;
+    sp.dataset.hold=hold;
+    // arranca ya escrito: el ciclo empieza dentro de la pausa
+    // cadencia de máquina de escribir: cada tecla con su propio retardo
+    let acc=0;const base=1000/spd;
+    sp._cum=[...sp.textContent].map(()=>{acc+=base*(.45+rnd()*1.1)*(rnd()<.08?4:1);return acc;});
+    sp.dataset.start=-(acc+rnd()*hold*.9);
+    sp.style.transformOrigin="0 50%";
+    sp.style.animation=`breathe ${7+rnd()*8}s ease-in-out ${-rnd()*10}s infinite alternate`;
+    const g=`linear-gradient(to right,#000 ${25+rnd()*20}%,transparent 100%)`;
+    sp.style.webkitMaskImage=sp.style.maskImage=g;
+  });
+}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let raf,T0=0;
+function tick(now){
+  if(!T0)T0=now;
+  for(const sp of document.getElementById("mass").children){
+    const full=sp.dataset.t, cum=sp._cum, n=cum.length, hold=+sp.dataset.hold;
+    const typeMs=cum[n-1], delMs=typeMs*.4;
+    const cycle=typeMs+hold+delMs;          // teclea, pausa, borra rápido
+    let t=((now-T0)-sp.dataset.start)%cycle, k, typing=false;
+    if(t<typeMs){ typing=true; k=0; while(k<n&&cum[k]<=t)k++; }
+    else if(t<typeMs+hold){ k=n; }
+    else { typing=true; k=Math.floor(n*(1-(t-typeMs-hold)/delMs)); }
+    k=Math.max(0,k);
+    const caret=(typing||Math.floor(now/500)%2)?"▌":"";
+    const key=k+caret;
+    if(sp._k!==key){sp._k=key;sp.textContent=full.slice(0,k)+caret;}
+  }
+  raf=requestAnimationFrame(tick);
+}
+function start(){cancelAnimationFrame(raf);T0=0;build();if(!reduce)raf=requestAnimationFrame(tick);}
+start();addEventListener("resize",start);
+
+// ---- intro: descodificación al hacer hover sobre el nombre ----
+(()=>{
+  const box=document.getElementById("id"), name=document.getElementById("name"), p=document.getElementById("intro");
+  // guarda el HTML original y cada carácter con su marca de negrita
+  const original=p.innerHTML, chars=[], bold=[];
+  (function walk(node,b){
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){ for(const c of n.nodeValue){ chars.push(c); bold.push(b); } }
+      else walk(n, b||n.nodeName==="STRONG");
+    });
+  })(p,false);
+  const pool="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789жщфюяыэдлбгπΩλξψδΣθβζñçøåßđħłœ#%&@$*+=/<>".split("");
+  const esc=c=>c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":c;
+  const ri=n=>Math.floor(Math.random()*n);
+  let resolveAt=[], t0=0, raf=0, open=false, last=0, openedAt=0;
+  function render(now){
+    const t=now-t0; let html="", run="", runKey=null, done=true;
+    const flush=()=>{ if(run){
+      const [scr,b]=runKey.split("|");
+      let h=scr==="1"?`<span class="scr">${run}</span>`:run;
+      html+= b==="1"?`<strong>${h}</strong>`:h; run=""; } };
+    chars.forEach((c,i)=>{
+      const scr = !!c.trim() && t<resolveAt[i];
+      if(scr) done=false;
+      const key=(scr?1:0)+"|"+(bold[i]?1:0);
+      if(runKey!==key){ flush(); runKey=key; }
+      run+= scr ? esc(pool[ri(pool.length)]) : esc(c);
+    });
+    flush(); p.innerHTML=html;
+    return done;
+  }
+  function loop(now){
+    if(now-last>45){ last=now; if(render(now)){ p.innerHTML=original; return; } }
+    raf=requestAnimationFrame(loop);
+  }
+  function show(){
+    if(open) return; open=true; openedAt=performance.now();
+    p.classList.add("on");
+    if(reduce){ p.innerHTML=original; return; }
+    // ola de izquierda a derecha con algo de azar por carácter
+    resolveAt=chars.map((_,i)=>200+i*4+Math.random()*700);
+    t0=performance.now(); last=0; cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+  }
+  function hide(){ open=false; cancelAnimationFrame(raf); p.classList.remove("on"); p.innerHTML=original; }
+  name.addEventListener("mouseenter",show);
+  box.addEventListener("mouseleave",hide);
+  name.addEventListener("focus",show);
+  name.addEventListener("blur",e=>{ if(!box.contains(e.relatedTarget)) hide(); });
+  // clic en el nombre o en el texto: ir a la página de trabajo.
+  // En táctil el primer toque abre la intro y el segundo navega.
+  box.style.cursor="pointer"; name.style.cursor="pointer";
+  box.addEventListener("click",e=>{
+    if(e.pointerType==="touch" || matchMedia("(hover: none)").matches){
+      if(!open || performance.now()-openedAt<400){ show(); return; }
+    }
+    location.href="work.html";
+  });
+})();
+</script>
+</body>
+</html>
