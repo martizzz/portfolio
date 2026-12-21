@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing the Experiences of Tomorrow — Martí Díaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Overpass:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f2ee;--ink:#111;--mute:rgba(17,17,17,.48);--rule:rgba(17,17,17,.16);
+  /* paleta del informe */
+  --blue:#1F14E6;--cyan:#00DAE5;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;
+  --display:"Overpass",-apple-system,BlinkMacSystemFont,"Inter Tight","Helvetica Neue",sans-serif;
+  --italic:"Instrument Serif","Times New Roman",Times,serif;
+  --serif:"Times New Roman",Times,serif;--mono:"Courier New",Courier,monospace}
+*{box-sizing:border-box}
+html{overflow-x:clip;background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body{margin:0;overflow-x:clip;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+.bleed{filter:url(#bleed)}
+
+/* cabecera (igual que el resto de secciones) */
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 32px;
+  background:linear-gradient(var(--paper) 70%,rgba(243,242,238,0))}
+.brand{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.brand span{display:block;font-weight:400;color:var(--mute)}
+nav{display:flex;gap:22px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+nav a{color:var(--mute);transition:color .2s}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav a[aria-current]::before{content:"● ";font-size:7px;vertical-align:2px;color:var(--blue)}
+
+main{padding:0 32px;max-width:1280px;margin:0 auto}
+.crumb{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:4vh 0 0}
+.crumb a:hover{color:var(--ink)}
+
+/* ---------- portada: título del informe apilado con ink bleed ---------- */
+.hero{position:relative;min-height:78vh;display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:40px}
+.stack{position:relative;height:clamp(300px,52vh,520px)}
+.stack .t{position:absolute;left:0;line-height:1;white-space:nowrap;
+  -webkit-mask-image:linear-gradient(to right,#000 40%,transparent 100%);mask-image:linear-gradient(to right,#000 40%,transparent 100%)}
+.stack .t.main{-webkit-mask-image:none;mask-image:none}
+.t i{display:block;font-family:var(--italic);font-style:italic;font-weight:400;letter-spacing:-.01em;word-spacing:.6em}
+.t b{display:block;font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:.98}
+.t.main{font-size:clamp(34px,5.2vw,82px);top:50%;transform:translateY(-50%)}
+.t.ghost{color:#dcdad4;pointer-events:none}
+.hero-meta{align-self:end;padding-bottom:9vh}
+.hero-meta .en{font-family:var(--italic);font-style:italic;font-weight:400;font-size:clamp(22px,2.2vw,32px);line-height:1.1;margin:0 0 22px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:0;font-size:13.5px;line-height:1.35}
+.facts dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.25em}
+.facts dd{margin:0}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:7px;vertical-align:1px}
+
+/* ---------- filas editoriales ---------- */
+.row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:32px;padding:30px 0;border-top:1px solid var(--rule)}
+.label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.4em}
+.lead{font-size:clamp(20px,2.1vw,30px);line-height:1.24;letter-spacing:-.02em;margin:0;max-width:30em}
+.lead em,.serif-i{font-family:var(--italic);font-style:italic;font-weight:400;letter-spacing:0}
+.lead strong{font-weight:600}
+p{font-size:15px;line-height:1.6;margin:0 0 1em;max-width:40em}
+p:last-child{margin-bottom:0}
+.roles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 32px}
+.roles li{font-size:15px;line-height:1.45}
+.roles small{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:5px}
+
+/* ---------- cifras ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(64px,9vw,136px);line-height:.85;letter-spacing:-.04em}
+.stat b sup{font-size:.4em;vertical-align:top;position:relative;top:.25em;margin-left:.04em}
+.stat span{display:block;font-size:14px;line-height:1.45;margin-top:14px;max-width:22em}
+.stat small{display:block;font-family:var(--serif);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-top:6px}
+.quote{font-family:var(--italic);font-style:italic;font-size:clamp(24px,2.6vw,38px);line-height:1.15;margin:0;max-width:22em}
+.quote::before{content:"«"}.quote::after{content:"»"}
+
+/* ---------- anillos de partículas (elemento del informe) ---------- */
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ring{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;cursor:default;outline:none}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%;filter:url(#bleed-dots)}
+.ring .in{position:relative;max-width:70%;padding:0 4px}
+.ring h3{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(16px,1.45vw,22px);letter-spacing:-.02em;line-height:1}
+.ring h3 i{display:block;font-family:var(--italic);font-weight:400;font-size:.78em;letter-spacing:0;margin-bottom:4px}
+.ring p{font-size:12.5px;line-height:1.45;margin:12px auto 0;opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
+.ring:hover p,.ring:focus p,.ring.on p{opacity:1;transform:none}
+.ring-note{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-top:8px}
+
+.statement{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.4vw,64px);line-height:.98;letter-spacing:-.03em;margin:0;max-width:16em}
+.statement i{font-family:var(--italic);font-weight:400;letter-spacing:-.01em}
+
+/* ---------- orquestar: cuatro preguntas ---------- */
+.qs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.q{padding:22px 18px 26px 0;border-right:1px solid var(--rule)}
+.q:last-child{border-right:0}
+.q:not(:first-child){padding-left:18px}
+.q small{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.q b{display:block;font-family:var(--italic);font-style:italic;font-weight:400;font-size:clamp(22px,2.1vw,30px);line-height:1.05;margin:10px 0 12px}
+.q span{font-size:13px;line-height:1.5;color:rgba(17,17,17,.72)}
+
+/* ---------- condiciones ---------- */
+.conds{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
+.cond{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:22px 0;border-top:1px solid var(--rule)}
+.cond .n{font-family:var(--mono);font-size:10.5px;color:var(--mute);padding-top:.5em}
+.cond h4{margin:0 0 8px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em}
+.cond p{font-size:14px;margin:0}
+
+/* ---------- claves (lista tipo tracklist) ---------- */
+.keys{list-style:none;margin:0;padding:0;counter-reset:k}
+.keys li{counter-increment:k;display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule);
+  font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.8vw,40px);letter-spacing:-.03em;line-height:1}
+.keys li::before{content:counter(k,decimal-leading-zero);font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.04em;color:var(--mute);width:22px;flex:none}
+.keys li small{margin-left:auto;font-family:var(--serif);font-weight:400;font-size:11px;letter-spacing:.03em;color:var(--mute);text-transform:uppercase}
+
+/* ---------- el informe en vivo ---------- */
+.live{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#EFEFEF;
+  box-shadow:0 32px 96px rgba(16,12,60,.14),0 8px 24px rgba(16,12,60,.06),0 0 0 1px rgba(17,17,17,.06)}
+.live iframe{display:block;width:100%;height:min(82vh,820px);border:0}
+.live .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(239,239,239,.0);cursor:pointer;border:0;font:inherit;padding:0}
+.live .cover span{font-family:var(--sans);font-size:14px;padding:12px 20px;border-radius:999px;
+  background:rgba(243,243,245,.6);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(16,12,60,.1)}
+.live .cover span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:10px;vertical-align:1px}
+.live.on .cover{display:none}
+.live-bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.live-bar a{color:var(--ink);border-bottom:1px solid var(--rule)}
+.live-bar a:hover{border-color:var(--ink)}
+
+.credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 32px;margin:0}
+.credits dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
+.credits dd{margin:0;font-size:14px;line-height:1.45}
+.credits mark{background:none;color:var(--blue);font-weight:600}
+
+/* pie */
+footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
+.next small{display:block;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px}
+.next b{font-size:clamp(28px,4vw,56px);font-weight:700;letter-spacing:-.04em;text-transform:uppercase;line-height:.85}
+.next b::after{content:" →";font-weight:300;display:inline-block;transition:transform .3s ease}
+.next:hover b::after{transform:translateX(8px)}
+.pg{font-family:var(--serif);font-size:11px;color:var(--mute);letter-spacing:.1em;text-align:right}
+.pg a{display:block;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.pg a:hover{color:var(--ink)}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:860px){
+  .top{padding:18px;flex-direction:column;gap:14px}
+  nav{gap:14px;flex-wrap:wrap}
+  main{padding:0 18px}
+  .hero{grid-template-columns:1fr;min-height:0;gap:10px}
+  .stack{height:300px}
+  .hero-meta{padding-bottom:4vh}
+  .row{grid-template-columns:1fr;gap:12px}
+  .rings{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  .ring p{opacity:1;transform:none}
+  .qs{grid-template-columns:1fr 1fr}
+  .q:nth-child(2){border-right:0}
+  .q:nth-child(3){padding-left:0}
+  .q:nth-child(n+3){border-top:1px solid var(--rule)}
+  .conds,.stats{grid-template-columns:1fr}
+  .keys li small{display:none}
+  footer{padding:10vh 18px 24px}
+}
+</style>
+</head>
+<body>
+<!-- ink bleed: el mismo filtro que la portada -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="bleed" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="0.9" result="b"/>
+    <feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="3.2" intercept="-1.1"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="g"/>
+    <feDisplacementMap in="t" in2="g" scale="1.3"/>
+  </filter>
+  <filter id="bleed-dots" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="0.6" result="b"/>
+    <feComponentTransfer in="b"><feFuncA type="linear" slope="2.6" intercept="-.45"/></feComponentTransfer>
+  </filter>
+</svg>
+
+<header class="top">
+  <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
+  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="other-works.html">Other works</a><a href="contact.html">Contact</a></nav>
+</header>
+
+<main>
+  <div class="crumb"><a href="case-studies.html">Case studies</a> / 01</div>
+
+  <section class="hero">
+    <div class="stack bleed" id="stack" aria-hidden="true"></div>
+    <div class="hero-meta reveal">
+      <h1 class="en">Designing the experiences of tomorrow: how we live with technology.</h1>
+      <dl class="facts">
+        <dt>Client</dt><dd>NTT Data · Digital Experience Research Center</dd>
+        <dt>Shown at</dt><dd><span class="dot"></span>Barcelona Design Week 2026</dd>
+        <dt>My role</dt><dd>Research assistant: research and the interactive report</dd>
+        <dt>Format</dt><dd>Survey research, interactive web report</dd>
+      </dl>
+    </div>
+  </section>
+  <h2 class="sr" style="position:absolute;left:-9999px">Diseñando las Experiencias del Mañana</h2>
+
+  <section class="row reveal"><div class="label">Overview</div>
+    <div><p class="lead">A research project on <strong>how people live with technology at home</strong>, where work, shopping, care, relationships and decisions now share the same space. The question was not <em>whether</em> we adopt new technology, but <strong>on what terms</strong>.</p></div></section>
+
+  <section class="row reveal"><div class="label">What I did</div>
+    <ul class="roles">
+      <li><small>Research</small>Took part in the research phase as part of the team, from gathering data to finding the patterns behind it.</li>
+      <li><small>Interactive report</small>Helped turn the findings into an interactive report that people could explore instead of read.</li>
+      <li><small>Exhibition</small>The result was presented by NTT Data at Barcelona Design Week 2026.</li>
+    </ul></section>
+
+  <section class="row reveal"><div class="label">The context</div>
+    <div class="stats">
+      <div class="stat"><b class="bleed">37,6<sup>%</sup></b><span>already pay for a personal generative AI subscription.</span><small>204 of 542 people surveyed</small></div>
+      <div class="stat"><b class="bleed">8,5<sup>%</sup></b><span>haven't used AI outside work in the last year.</span><small>Only 46 of 542</small></div>
+    </div></section>
+
+  <section class="row reveal"><div class="label">A voice</div>
+    <div><p class="quote">Creo que va a depender de qué enfoque se le dé a la IA y cómo termine desarrollándose. También del estilo de vida que lleve.</p>
+    <p style="margin-top:14px;font-size:13px;color:var(--mute)">"I think it'll depend on the approach AI takes and how it ends up developing. And on the lifestyle I lead." — Participant</p></div></section>
+
+  <section class="row reveal"><div class="label">Finding 01<br><br>How we live<br>with technology</div>
+    <div>
+      <div class="rings" id="rings">
+        <div class="ring" tabindex="0" data-seed="3"><canvas></canvas><div class="in"><h3><i>Integramos</i>We integrate</h3><p>Technology extends what we can do: exploring, synthesising and structuring when things get complex, without replacing our judgement.</p></div></div>
+        <div class="ring" tabindex="0" data-seed="7"><canvas></canvas><div class="in"><h3><i>Optimizamos</i>We optimise</h3><p>It solves concrete needs: less load, time and effort, while we keep the ability to review and decide.</p></div></div>
+        <div class="ring" tabindex="0" data-seed="12"><canvas></canvas><div class="in"><h3><i>Protegemos</i>We protect</h3><p>Some contexts are about keeping room for the human: autonomy, privacy, relationships. Value is also in deciding what we don't delegate.</p></div></div>
+      </div>
+      <div class="ring-note">Hover a circle · our relationship shifts depending on what is at stake</div>
+    </div></section>
+
+  <section class="row reveal"><div class="label">Finding 02</div>
+    <div><p class="statement bleed">The demand isn't <i>disconnection,</i> it's <i>modulation.</i></p>
+    <p style="margin-top:22px">Value shifts from the isolated solution to how the whole ecosystem fits together: people, routines, devices, services, companies and an ethical frame.</p></div></section>
+
+  <section class="row reveal"><div class="label">Finding 03<br><br>To orchestrate<br>is to decide</div>
+    <div class="qs">
+      <div class="q"><small>When</small><b>When does it step in?</b><span>On demand, ahead of time, or stepping back.</span></div>
+      <div class="q"><small>Who</small><b>Who acts?</b><span>People, technology and companies: who decides, executes and answers.</span></div>
+      <div class="q"><small>Autonomy</small><b>How far can it go?</b><span>From informing and recommending to executing and deciding.</span></div>
+      <div class="q"><small>Information</small><b>With what data?</b><span>Personal, shared or contextual: what it knows, shares and accesses.</span></div>
+    </div></section>
+
+  <section class="row reveal"><div class="label">Conditions for<br>living well with<br>technology</div>
+    <div class="conds">
+      <div class="cond"><span class="n">01</span><div><h4>Modular</h4><p>Technology has to be able to change how much it intervenes. What we accept today may not be what we want tomorrow.</p></div></div>
+      <div class="cond"><span class="n">02</span><div><h4>Shared</h4><p>Design for relationships, not isolated individuals. We live with different interests, permissions and responsibilities.</p></div></div>
+      <div class="cond"><span class="n">03</span><div><h4>Companion</h4><p>Guide, coordinate and support without replacing our judgement, or the bond between people.</p></div></div>
+      <div class="cond"><span class="n">04</span><div><h4>Traceable</h4><p>If we hand over decisions, we need to understand what happened: what data it used, why it acted, how to undo it.</p></div></div>
+    </div></section>
+
+  <section class="row reveal"><div class="label">Keys of the<br>research</div>
+    <ol class="keys">
+      <li>Read coexistence<small>Leer la convivencia</small></li>
+      <li>Understand the ecosystem<small>Entender el ecosistema</small></li>
+      <li>Negotiate autonomy<small>Negociar la autonomía</small></li>
+      <li>Decide what we delegate<small>Decidir qué delegamos</small></li>
+      <li>Design for permanence<small>Diseñar la permanencia</small></li>
+      <li>Define the role we want<small>Definir qué papel queremos ocupar</small></li>
+    </ol></section>
+
+  <section class="row reveal"><div class="label">The interactive<br>report</div>
+    <div>
+      <figure class="live" id="live">
+        <iframe title="Digital Experience Research Center — interactive report" data-src="derc-report.html" loading="lazy"></iframe>
+        <button class="cover" type="button" id="liveCover"><span>Explore the report here</span></button>
+      </figure>
+      <div class="live-bar"><span>As presented at Barcelona Design Week 2026 · in Spanish</span><a href="derc-report.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    </div></section>
+
+  <section class="row reveal"><div class="label">Team</div>
+    <dl class="credits">
+      <div><dt>Executive director</dt><dd>Jorge Márquez Moreno</dd></div>
+      <div><dt>Research director</dt><dd>Josep Almirall Bofill</dd></div>
+      <div><dt>Lead researchers</dt><dd>Júlia Anguera Caihuelas, Maria Llorà Trullà</dd></div>
+      <div><dt>Research assistants</dt><dd><mark>Martí Díaz Colell</mark>, Ángel L. Pérez Gómez, Celia Martínez Otaduy, Maria Testelli</dd></div>
+      <div><dt>Visual identity</dt><dd>Dèlia Delgado Navinès</dd></div>
+    </dl></section>
+</main>
+
+<footer>
+  <a class="next reveal" href="case-studies.html"><small>Back to</small><b>Case studies</b></a>
+  <div class="pg"><a href="work.html">← Back to index</a>— 02.1 —</div>
+</footer>
+
+<script>
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* aparición al hacer scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=Math.min(i,4)*70+"ms";io.observe(el);});
+
+/* ---------- título apilado: el bloque del informe repetido, como en su intro, con ink bleed ---------- */
+(function(){
+  const st=document.getElementById("stack");
+  const html='<i>Diseñando&nbsp;&nbsp;las</i><b>Experiencias</b><b>del&nbsp;&nbsp;Mañana</b>';
+  const ghosts=[[-4,-2,.7],[46,34,.55],[8,58,.62],[62,-10,.5],[30,80,.45]];
+  ghosts.forEach(([x,y,s])=>{const d=document.createElement("div");d.className="t ghost";d.innerHTML=html;
+    d.style.cssText=`left:${x}%;top:${y}%;font-size:calc(clamp(34px,5.2vw,82px)*${s})`;st.appendChild(d);});
+  const m=document.createElement("div");m.className="t main";m.innerHTML=html;st.appendChild(m);
+  if(reduce)return;
+  // deriva lenta de las copias, como el paralaje del informe
+  const gs=[...st.querySelectorAll(".ghost")],t0=performance.now();
+  (function loop(t){const k=(t-t0)/1000;gs.forEach((g,i)=>{g.style.transform=`translate(${Math.sin(k*.18+i*1.7)*10}px,${Math.cos(k*.14+i)*8}px)`;});requestAnimationFrame(loop);})(t0);
+})();
+
+/* ---------- anillos de partículas (azul, cian, negro) ---------- */
+(function(){
+  const rings=[...document.querySelectorAll(".ring")];
+  const COLORS=[["#1F14E6",.5],["#00DAE5",.24],["#000000",.16],["#8a84f0",.1]];
+  function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647;}
+  function gauss(r){return (r()+r()+r()-1.5)/1.5;}
+  const data=rings.map(el=>{
+    const r=rnd(+el.dataset.seed*977+1),dots=[];
+    for(let i=0;i<760;i++){
+      let u=r(),c=COLORS[3][0];for(const [col,p] of COLORS){if(u<p){c=col;break;}u-=p;}
+      dots.push({a:r()*Math.PI*2,d:gauss(r)*.09,z:.6+r()*1.9,c,sp:(r()-.5)*.25,ph:r()*6.28});
+    }
+    return {el,cv:el.querySelector("canvas"),dots,hover:0,target:0,ph:r()*6.28};
+  });
+  data.forEach(d=>{
+    const on=()=>d.target=1,off=()=>d.target=0;
+    d.el.addEventListener("mouseenter",on);d.el.addEventListener("mouseleave",off);
+    d.el.addEventListener("focus",on);d.el.addEventListener("blur",off);
+    d.el.addEventListener("click",()=>{d.el.classList.toggle("on");d.target=d.el.classList.contains("on")?1:0;});
+  });
+  function size(){const dpr=Math.min(2,devicePixelRatio||1);data.forEach(d=>{const w=d.cv.clientWidth;d.cv.width=w*dpr;d.cv.height=w*dpr;d.w=w;d.dpr=dpr;});}
+  size();addEventListener("resize",size);
+  let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(document.getElementById("rings"));
+  function draw(t){
+    const k=t/1000;
+    data.forEach(d=>{
+      d.hover+=(d.target-d.hover)*.06;
+      const g=d.cv.getContext("2d"),W=d.w,R=W*.43,cx=W/2,cy=W/2;
+      g.setTransform(d.dpr,0,0,d.dpr,0,0);g.clearRect(0,0,W,W);
+      const breathe=reduce?1:1+Math.sin(k*1.4+d.ph)*.025;
+      d.dots.forEach(p=>{
+        const a=p.a+(reduce?0:k*p.sp*.08);
+        const spread=1+d.hover*.6;                       // al hover el anillo se abre
+        const rr=R*breathe*(1+p.d*spread)+(reduce?0:Math.sin(k*.9+p.ph)*1.2);
+        g.fillStyle=p.c;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,p.z*(W/360),0,6.283);g.fill();
+      });
+    });
+  }
+  (function loop(t){if(vis)draw(t);if(!reduce)requestAnimationFrame(loop);})(performance.now());
+  if(reduce)draw(0);
+})();
+
+/* ---------- informe en vivo: se carga solo al pedirlo ---------- */
+document.getElementById("liveCover").addEventListener("click",()=>{
+  const f=document.querySelector("#live iframe");f.src=f.dataset.src;document.getElementById("live").classList.add("on");
+});
+</script>
+</body>
+</html>

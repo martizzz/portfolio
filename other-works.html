@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other works — Martí Díaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f2ee;--ink:#111;--mute:rgba(17,17,17,.48);--rule:rgba(17,17,17,.16);
+  /* SF en Apple; Inter Tight (la más cercana, libre) en el resto. Nada de Segoe/Arial */
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;
+  /* notas en serif tipo Times (ref. "come back.") y créditos en máquina de escribir (ref. tracklist) */
+  --serif:"Times New Roman",Times,serif;--mono:"Courier New",Courier,monospace}
+*{box-sizing:border-box}
+/* grano de papel DETRÁS del contenido para que el texto quede nítido */
+html{background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body{margin:0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:"kern","liga"}
+html,body{margin:0}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ink);color:var(--paper)}
+
+/* cabecera */
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 32px;
+  background:linear-gradient(var(--paper) 70%,rgba(243,242,238,0))}
+.brand{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.brand span{display:block;font-weight:400;color:var(--mute)}
+nav{display:flex;gap:22px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+nav a{color:var(--mute);transition:color .2s}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav a[aria-current]::before{content:"● ";font-size:7px;vertical-align:2px}
+
+main{padding:6vh 32px 0;max-width:1280px;margin:0 auto}
+
+/* título de sección: mayúsculas apretadas + nota serif (ref. tracklist) */
+.title{display:flex;align-items:flex-start;gap:14px;margin:0 0 9vh}
+.title .n{font-family:var(--mono);font-size:11px;color:var(--mute);padding-top:1.1em}
+.title h1{margin:0;font-size:clamp(52px,10vw,156px);line-height:.86;font-weight:700;letter-spacing:-.045em;text-transform:uppercase}
+.title .d{font-family:var(--serif);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);padding-top:1em;max-width:16em}
+
+/* filas: etiqueta a la izquierda, contenido a la derecha, filetes finos */
+.row{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:32px;padding:26px 0;border-top:1px solid var(--rule)}
+.row:last-of-type{border-bottom:1px solid var(--rule)}
+.label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.35em}
+.lead{font-size:clamp(20px,2.1vw,30px);line-height:1.22;letter-spacing:-.02em;font-weight:400;margin:0;max-width:30em}
+.lead strong{font-weight:600}
+p{font-size:15px;line-height:1.6;margin:0 0 1em;max-width:40em}
+p:last-child{margin-bottom:0}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 32px}
+.list li{font-size:15px;line-height:1.4}
+.list small{display:block;font-family:var(--serif);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:12.5px;border:1px solid var(--rule);border-radius:999px;padding:5px 12px}
+
+/* casos */
+.case{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:32px;padding:38px 0;border-top:1px solid var(--rule)}
+.case:last-of-type{border-bottom:1px solid var(--rule)}
+.case h2{margin:0 0 .35em;font-size:clamp(26px,3.2vw,44px);line-height:1;font-weight:600;letter-spacing:-.03em}
+.case .meta{font-family:var(--serif);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-bottom:22px}
+.case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 32px;margin:22px 0 0}
+.case dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:5px}
+.case dd{margin:0;font-size:14px;line-height:1.5}
+.case.feature{color:inherit}
+.case.feature:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.case .more{display:inline-block;margin-top:22px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.case .more::after{content:" →"}
+.big-n{font-family:var(--mono);font-size:11px;color:var(--mute);padding-top:.6em}
+
+/* contacto */
+.contact-big{display:inline-block;white-space:nowrap;font-size:48px;line-height:1;font-weight:600;letter-spacing:-.035em;margin:0}
+.contact-big a{background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;transition:background-size .4s ease}
+.contact-big a:hover{background-size:100% 2px}
+.arrow::after{content:" ↗";font-weight:400}
+.links a{display:inline-block;font-size:15px;border-bottom:1px solid var(--rule);padding-bottom:2px;margin:0 24px 10px 0;transition:border-color .2s}
+.links a:hover{border-color:var(--ink)}
+
+/* pie y navegación entre secciones */
+footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
+.next{display:block}
+.next small{display:block;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px}
+.next b{font-size:clamp(28px,4vw,56px);font-weight:700;letter-spacing:-.04em;text-transform:uppercase;line-height:.85}
+.next b::after{content:" →";font-weight:300;letter-spacing:0;display:inline-block;transition:transform .3s ease}
+.next:hover b::after{transform:translateX(8px)}
+.pg{font-family:var(--serif);font-size:11px;color:var(--mute);letter-spacing:.1em;text-align:right}
+.pg a{display:block;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.pg a:hover{color:var(--ink)}
+
+/* aparición suave al cargar y al hacer scroll */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:760px){
+  .top{padding:18px;flex-direction:column;gap:14px}
+  nav{gap:14px;flex-wrap:wrap}
+  main{padding:4vh 18px 0}
+  .title{flex-wrap:wrap}
+  .title .d{flex-basis:100%;padding-top:0}
+  .row,.case{grid-template-columns:1fr;gap:12px}
+  footer{padding:10vh 18px 24px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
+  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html">Case studies</a><a href="other-works.html" aria-current="page">Other works</a><a href="contact.html">Contact</a></nav>
+</header>
+<main>
+  <div class="title reveal"><span class="n">03</span><h1>Other works</h1><span class="d">Design, identity, side projects</span></div>
+  <section class="row reveal"><div class="label">Beyond research</div>
+    <div><p class="lead">Before research, I worked with <strong>images and communities</strong>. These projects are where I learnt to look at people, not only at screens.</p></div></section>
+  <article class="case reveal"><div class="big-n">01</div><div>
+    <h2>Hell Battles Berga</h2>
+    <div class="meta">Graphic design &amp; community · 2020 — 2021</div>
+    <p>Visual identity and digital content for the brand. When COVID-19 stopped live events, I led the move to a digital-first experience on Twitch, mapping the audience journey from discovery to participation.</p>
+    <dl><div><dt>Role</dt><dd>Graphic designer &amp; community manager</dd></div>
+        <div><dt>Work</dt><dd>Brand identity, digital content, live event format</dd></div></dl>
+  </div></article>
+  <article class="case reveal"><div class="big-n">02</div><div>
+    <h2>Photography</h2>
+    <div class="meta">Federació Catalana de Fotografia · 2017 — 2019</div>
+    <p>Two years of photography training: composition, light and the patience to observe.</p>
+  </div></article>
+</main>
+<footer>
+  <a class="next reveal" href="contact.html"><small>Next — 04</small><b>Contact</b></a>
+  <div class="pg"><a href="work.html">← Back to index</a>— 03 —</div>
+</footer>
+<script>
+// aparición escalonada de los bloques
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+// el email ocupa exactamente el ancho disponible, en una sola línea
+function fit(){document.querySelectorAll(".contact-big").forEach(p=>{p.style.fontSize="100px";const w=p.parentElement.clientWidth,s=p.scrollWidth;p.style.fontSize=Math.min(80,100*w/s*.98)+"px";});}
+fit();addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(fit);
+document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=Math.min(i,6)*70+"ms";io.observe(el);});
+</script>
+</body>
+</html>

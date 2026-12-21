@@ -61,6 +61,10 @@ p:last-child{margin-bottom:0}
 .case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 32px;margin:22px 0 0}
 .case dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:5px}
 .case dd{margin:0;font-size:14px;line-height:1.5}
+.case.feature{color:inherit}
+.case.feature:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.case .more{display:inline-block;margin-top:22px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.case .more::after{content:" →"}
 .big-n{font-family:var(--mono);font-size:11px;color:var(--mute);padding-top:.6em}
 
 /* contacto */
@@ -101,11 +105,20 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
 <body>
 <header class="top">
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
-  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="research.html">Research</a><a href="contact.html">Contact</a></nav>
+  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="other-works.html">Other works</a><a href="contact.html">Contact</a></nav>
 </header>
 <main>
   <div class="title reveal"><span class="n">02</span><h1>Case studies</h1><span class="d">Selected projects</span></div>
-  <article class="case reveal"><div class="big-n">01</div><div>
+  <a class="case feature reveal" href="case-derc.html"><div class="big-n">01</div><div>
+    <h2>Designing the experiences of tomorrow</h2>
+    <div class="meta">NTT Data · Digital Experience Research Center · Barcelona Design Week 2026</div>
+    <p>A research project on how we live with technology at home, presented at Barcelona Design Week 2026. I took part in the research and in building the interactive report that brought the findings to the public.</p>
+    <dl><div><dt>Role</dt><dd>Research assistant</dd></div>
+        <div><dt>Methods</dt><dd>Survey research with 542 people, synthesis</dd></div>
+        <div><dt>Output</dt><dd>An interactive web report, shown at the exhibition</dd></div></dl>
+    <span class="more">Read the case study</span>
+  </div></a>
+  <article class="case reveal"><div class="big-n">02</div><div>
     <h2>Redesigning a client-facing mobile app</h2>
     <div class="meta">NTT Data · 2026</div>
     <p>An end-to-end redesign of a mobile application used by the client's customers. Research came first: understanding how people were really using the app and where it was getting in their way, before deciding what to change.</p>
@@ -113,7 +126,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
         <div><dt>Methods</dt><dd>User interviews, surveys, usability testing</dd></div>
         <div><dt>Output</dt><dd>Insights translated into wireframes, prototypes and the redesigned platform</dd></div></dl>
   </div></article>
-  <article class="case reveal"><div class="big-n">02</div><div>
+  <article class="case reveal"><div class="big-n">03</div><div>
     <h2>Studying how people work with AI</h2>
     <div class="meta">NTT Data · 2026</div>
     <p>AI-focused research studies within large-scale corporate projects: exploring how people approach AI tools, what they expect from them and where trust breaks down, to inform design decisions.</p>
@@ -121,7 +134,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
         <div><dt>Methods</dt><dd>Interviews, surveys, workshops</dd></div>
         <div><dt>Output</dt><dd>Research insights feeding design and product decisions</dd></div></dl>
   </div></article>
-  <article class="case reveal"><div class="big-n">03</div><div>
+  <article class="case reveal"><div class="big-n">04</div><div>
     <h2>Internal communication platforms</h2>
     <div class="meta">HP Inc · Internal Communications · 2024 — 2025</div>
     <p>A user-centred approach to the platforms employees use to stay informed. I gathered feedback from employees to find usability gaps and improve how content was structured, and turned data reporting from WW Sales Operations into concrete recommendations.</p>
@@ -129,17 +142,9 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
         <div><dt>Methods</dt><dd>Employee feedback, content audits, data reporting</dd></div>
         <div><dt>Output</dt><dd>Actionable recommendations to improve the internal user experience</dd></div></dl>
   </div></article>
-  <article class="case reveal"><div class="big-n">04</div><div>
-    <h2>Taking live events online</h2>
-    <div class="meta">Hell Battles Berga · 2020 — 2021</div>
-    <p>When COVID-19 stopped live events, I led the move to a digital-first experience on Twitch, mapping the online audience journey from discovery to participation. I also designed the brand's visual identity and digital content, using community feedback to shape formats.</p>
-    <dl><div><dt>Role</dt><dd>Graphic designer &amp; community manager</dd></div>
-        <div><dt>Methods</dt><dd>Community feedback, audience journey mapping</dd></div>
-        <div><dt>Output</dt><dd>Brand identity and a Twitch-first event format</dd></div></dl>
-  </div></article>
 </main>
 <footer>
-  <a class="next reveal" href="research.html"><small>Next — 03</small><b>Research</b></a>
+  <a class="next reveal" href="other-works.html"><small>Next — 03</small><b>Other works</b></a>
   <div class="pg"><a href="work.html">← Back to index</a>— 02 —</div>
 </footer>
 <script>
