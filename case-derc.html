@@ -9,16 +9,16 @@
 <style>
 :root{--paper:#f3f2ee;--ink:#111;--mute:rgba(17,17,17,.48);--rule:rgba(17,17,17,.16);
   /* paleta del informe */
-  --blue:#1F14E6;--cyan:#00DAE5;
+  
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;
   --display:"Overpass",-apple-system,BlinkMacSystemFont,"Inter Tight","Helvetica Neue",sans-serif;
   --italic:"Instrument Serif","Times New Roman",Times,serif;
-  --serif:"Times New Roman",Times,serif;--mono:"Courier New",Courier,monospace}
+  --serif:"Times New Roman",Times,serif;--mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif}
 *{box-sizing:border-box}
 html{overflow-x:clip;background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body{margin:0;overflow-x:clip;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal}
 a{color:inherit;text-decoration:none}
-::selection{background:var(--blue);color:#fff}
+::selection{background:var(--ink);color:var(--paper)}
 .bleed{filter:url(#bleed)}
 
 /* cabecera (igual que el resto de secciones) */
@@ -29,7 +29,7 @@ a{color:inherit;text-decoration:none}
 nav{display:flex;gap:22px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
 nav a{color:var(--mute);transition:color .2s}
 nav a:hover,nav a[aria-current]{color:var(--ink)}
-nav a[aria-current]::before{content:"● ";font-size:7px;vertical-align:2px;color:var(--blue)}
+nav a[aria-current]::before{content:"● ";font-size:7px;vertical-align:2px}
 
 main{padding:0 32px;max-width:1280px;margin:0 auto}
 .crumb{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:4vh 0 0}
@@ -50,10 +50,10 @@ main{padding:0 32px;max-width:1280px;margin:0 auto}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:0;font-size:13.5px;line-height:1.35}
 .facts dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.25em}
 .facts dd{margin:0}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:7px;vertical-align:1px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px}
 
 /* ---------- filas editoriales ---------- */
-.row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:32px;padding:30px 0;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:32px;padding:34px 0}
 .label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.4em}
 .lead{font-size:clamp(20px,2.1vw,30px);line-height:1.24;letter-spacing:-.02em;margin:0;max-width:30em}
 .lead em,.serif-i{font-family:var(--italic);font-style:italic;font-weight:400;letter-spacing:0}
@@ -88,24 +88,24 @@ p:last-child{margin-bottom:0}
 .statement i{font-family:var(--italic);font-weight:400;letter-spacing:-.01em}
 
 /* ---------- orquestar: cuatro preguntas ---------- */
-.qs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
-.q{padding:22px 18px 26px 0;border-right:1px solid var(--rule)}
+.qs{display:grid;grid-template-columns:repeat(4,1fr)}
+.q{padding:0 18px 10px 0}
 .q:last-child{border-right:0}
-.q:not(:first-child){padding-left:18px}
+
 .q small{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 .q b{display:block;font-family:var(--italic);font-style:italic;font-weight:400;font-size:clamp(22px,2.1vw,30px);line-height:1.05;margin:10px 0 12px}
 .q span{font-size:13px;line-height:1.5;color:rgba(17,17,17,.72)}
 
 /* ---------- condiciones ---------- */
 .conds{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
-.cond{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:22px 0;border-top:1px solid var(--rule)}
+.cond{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:18px 0}
 .cond .n{font-family:var(--mono);font-size:10.5px;color:var(--mute);padding-top:.5em}
 .cond h4{margin:0 0 8px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em}
 .cond p{font-size:14px;margin:0}
 
 /* ---------- claves (lista tipo tracklist) ---------- */
 .keys{list-style:none;margin:0;padding:0;counter-reset:k}
-.keys li{counter-increment:k;display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule);
+.keys li{counter-increment:k;display:flex;align-items:baseline;gap:16px;padding:6px 0;
   font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.8vw,40px);letter-spacing:-.03em;line-height:1}
 .keys li::before{content:counter(k,decimal-leading-zero);font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.04em;color:var(--mute);width:22px;flex:none}
 .keys li small{margin-left:auto;font-family:var(--serif);font-weight:400;font-size:11px;letter-spacing:.03em;color:var(--mute);text-transform:uppercase}
@@ -118,7 +118,7 @@ p:last-child{margin-bottom:0}
 .live .cover span{font-family:var(--sans);font-size:14px;padding:12px 20px;border-radius:999px;
   background:rgba(243,243,245,.6);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(16,12,60,.1)}
-.live .cover span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:10px;vertical-align:1px}
+.live .cover span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:10px;vertical-align:1px}
 .live.on .cover{display:none}
 .live-bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 .live-bar a{color:var(--ink);border-bottom:1px solid var(--rule)}
@@ -127,7 +127,7 @@ p:last-child{margin-bottom:0}
 .credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 32px;margin:0}
 .credits dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
 .credits dd{margin:0;font-size:14px;line-height:1.45}
-.credits mark{background:none;color:var(--blue);font-weight:600}
+.credits mark{background:none;color:var(--ink);font-weight:700}
 
 /* pie */
 footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
@@ -156,7 +156,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   .qs{grid-template-columns:1fr 1fr}
   .q:nth-child(2){border-right:0}
   .q:nth-child(3){padding-left:0}
-  .q:nth-child(n+3){border-top:1px solid var(--rule)}
+
   .conds,.stats{grid-template-columns:1fr}
   .keys li small{display:none}
   footer{padding:10vh 18px 24px}
@@ -165,7 +165,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
 </head>
 <body>
 <!-- ink bleed: el mismo filtro que la portada -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="fx"></defs>
   <filter id="bleed" x="-5%" y="-10%" width="110%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/>
@@ -191,7 +191,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   <div class="crumb"><a href="case-studies.html">Case studies</a> / 01</div>
 
   <section class="hero">
-    <div class="stack bleed" id="stack" aria-hidden="true"></div>
+    <div class="stack" id="stack" aria-hidden="true"></div>
     <div class="hero-meta reveal">
       <h1 class="en">Designing the experiences of tomorrow: how we live with technology.</h1>
       <dl class="facts">
@@ -303,16 +303,53 @@ document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=M
   ghosts.forEach(([x,y,s])=>{const d=document.createElement("div");d.className="t ghost";d.innerHTML=html;
     d.style.cssText=`left:${x}%;top:${y}%;font-size:calc(clamp(34px,5.2vw,82px)*${s})`;st.appendChild(d);});
   const m=document.createElement("div");m.className="t main";m.innerHTML=html;st.appendChild(m);
-  if(reduce)return;
-  // deriva lenta de las copias, como el paralaje del informe
-  const gs=[...st.querySelectorAll(".ghost")],t0=performance.now();
-  (function loop(t){const k=(t-t0)/1000;gs.forEach((g,i)=>{g.style.transform=`translate(${Math.sin(k*.18+i*1.7)*10}px,${Math.cos(k*.14+i)*8}px)`;});requestAnimationFrame(loop);})(t0);
+
+  // un filtro de ink bleed propio por copia, para animar cada una por separado
+  const NS="http://www.w3.org/2000/svg",defs=document.getElementById("fx");
+  const els=[...st.querySelectorAll(".t")];
+  const fx=els.map((el,i)=>{
+    const f=document.createElementNS(NS,"filter");f.id="ib"+i;
+    f.setAttribute("x","-10%");f.setAttribute("y","-20%");f.setAttribute("width","120%");f.setAttribute("height","140%");
+    f.innerHTML=`<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="${i+3}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.9" result="b"/>
+      <feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="3.2" intercept="-1.1"/></feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="${i+9}" result="g"/>
+      <feDisplacementMap in="t" in2="g" scale="1.3"/>`;
+    defs.appendChild(f);el.style.filter=`url(#ib${i})`;
+    return {el,disp:f.querySelector("feDisplacementMap"),blur:f.querySelector("feGaussianBlur"),
+            fa:f.querySelector("feFuncA"),main:el.classList.contains("main"),
+            period:7+i*1.3,offset:i*2.1};
+  });
+  // amount: 0 = nítido · 1 = mancha de tinta que desaparece
+  function set(o,a){
+    o.blur.setAttribute("stdDeviation",(0.9+a*7).toFixed(2));
+    o.disp.setAttribute("scale",(3+a*26).toFixed(1));
+    o.fa.setAttribute("intercept",(-1.1-a*.9).toFixed(3));   // la tinta se adelgaza hasta borrarse
+    o.el.style.opacity=(1-Math.pow(a,3)).toFixed(3);
+  }
+  if(reduce){fx.forEach(o=>set(o,0));return;}
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,t0=performance.now();
+  (function loop(t){
+    const k=(t-t0)/1000;
+    fx.forEach((o,i)=>{
+      let a;
+      if(o.main){ a=1-ease(Math.min(1,k/2.2)); }               // el título principal aparece una vez y se queda
+      else{
+        const p=((k+o.offset)%o.period)/o.period;               // aparece → se lee → se disuelve → pausa
+        a=p<.28?1-ease(p/.28):p<.55?0:p<.85?ease((p-.55)/.3):1;
+        o.el.style.transform=`translate(${Math.sin(k*.18+i*1.7)*10}px,${Math.cos(k*.14+i)*8}px)`;
+      }
+      set(o,a);
+    });
+    requestAnimationFrame(loop);
+  })(t0);
 })();
 
 /* ---------- anillos de partículas (azul, cian, negro) ---------- */
 (function(){
   const rings=[...document.querySelectorAll(".ring")];
-  const COLORS=[["#1F14E6",.5],["#00DAE5",.24],["#000000",.16],["#8a84f0",.1]];
+  const COLORS=[["#111111",.55],["#3a3a3a",.2],["#777777",.15],["#b5b5b5",.1]];
   function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647;}
   function gauss(r){return (r()+r()+r()-1.5)/1.5;}
   const data=rings.map(el=>{
