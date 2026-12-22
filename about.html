@@ -77,8 +77,10 @@ p:last-child{margin-bottom:0}
 
 /* about me: frase grande + hoja tipo CV (títulos en mayúscula, listas limpias, columna derecha alineada a la derecha) */
 .cv .h{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
-.name{margin:0 0 9vh;font-size:clamp(72px,15vw,240px);line-height:.82;font-weight:800;letter-spacing:-.05em;white-space:nowrap;color:#1c1c1c;filter:url(#name-bleed)}
-.state{max-width:34em;margin:2vh 0 16vh}
+.name{margin:0 0 8vh;font-size:clamp(80px,17vw,270px);line-height:1;font-weight:400;max-width:none}
+.name canvas{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.state{margin:2vh 0 16vh}.state .big{max-width:13em}
 .state .h{color:var(--mute);font-size:11px;letter-spacing:.06em;margin-bottom:14px}
 .big{font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:500;margin:0 0 .9em;max-width:none}
 .big strong{font-weight:700}
@@ -92,7 +94,7 @@ p:last-child{margin-bottom:0}
 .right li span{display:block}
 .lang li{display:flex;gap:14px}
 .lang li span{letter-spacing:.08em;color:var(--mute)}
-@media (max-width:760px){.cols{grid-template-columns:1fr;gap:0}.right{text-align:left;padding-top:0}.state{margin-bottom:9vh}.name{font-size:16.5vw}}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:0}.right{text-align:left;padding-top:0}.state{margin-bottom:9vh}.name{font-size:22vw}}
 /* pie y navegación entre secciones */
 footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
 .next{display:block}
@@ -125,20 +127,9 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
   <nav><a href="work.html">Index</a><a href="about.html" aria-current="page">About</a><a href="case-studies.html">Case studies</a><a href="contact.html">Contact</a></nav>
 </header>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="name-bleed" x="-5%" y="-15%" width="110%" height="130%">
-    <!-- como tinta corrida: el trazo se emborrona, se le mezcla grano fino y se vuelve a cortar; los bordes quedan granulados y redondos -->
-    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6" result="b"/>
-    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="g"/>
-    <feComposite in="b" in2="g" operator="arithmetic" k1="0" k2="1" k3=".6" k4="-.3" result="m"/>
-    <feComponentTransfer in="m"><feFuncA type="linear" slope="9" intercept="-3.6"/></feComponentTransfer>
-  </filter>
-</svg>
 <main class="cv">
   <section class="state reveal">
-    <h1 class="name" id="bigName">Mart&iacute; D&iacute;az</h1>
+    <h1 class="name" id="bigName"><span class="sr">Mart&iacute; D&iacute;az</span><canvas aria-hidden="true"></canvas></h1>
     <h2 class="h">About me</h2>
     <p class="big">I help teams put <strong>people at the centre</strong> of what they build.</p>
     <p class="big">I listen closely, look for the why behind what people do, and turn it into products that <strong>make sense in their lives</strong>.</p>
@@ -169,17 +160,53 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   </div>
 </main>
 <script>
-// el nombre entra como una mancha de tinta que se va asentando hasta quedar nítido
+// el nombre: serif cursiva nítida a la izquierda que se va pixelando hacia la derecha, con píxeles cada vez más grandes
 (function(){
-  const f=document.getElementById("name-bleed"),b=f.querySelector("feGaussianBlur"),d=f.querySelector("feDisplacementMap"),a=f.querySelector("feFuncA"),n=document.getElementById("bigName");
-  /* el emborronado va en proporción al tamaño de la letra */const B=()=>parseFloat(getComputedStyle(n).fontSize)*.028;let done=false;
-  addEventListener("resize",()=>{if(done)b.setAttribute("stdDeviation",B().toFixed(2));});
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){b.setAttribute("stdDeviation",B().toFixed(2));return;}
-  const t0=performance.now(),ms=1800,ease=x=>1-Math.pow(1-x,3);
-  (function loop(t){const k=1-ease(Math.min(1,(t-t0)/ms));
-    b.setAttribute("stdDeviation",(B()*(1+k*1.7)).toFixed(2));d.setAttribute("scale",(3+k*30).toFixed(1));
-    a.setAttribute("intercept",(-3.6-k*3).toFixed(3));n.style.opacity=(1-Math.pow(k,3)).toFixed(3);
-    if(k>0)requestAnimationFrame(loop);else done=true;})(t0);
+  const h=document.getElementById("bigName"),cv=h.querySelector("canvas"),ctx=cv.getContext("2d");
+  const TXT="Mart\u00ed D\u00edaz",INK="#111",reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let src,W,H,fs,dpr,data;
+  function prep(){
+    dpr=Math.min(2,devicePixelRatio||1);
+    const avail=h.clientWidth;fs=parseFloat(getComputedStyle(h).fontSize);
+    const font=s=>`italic 400 ${s}px "Times New Roman",Times,serif`;
+    ctx.font=font(fs);let w=ctx.measureText(TXT).width;
+    if(w>avail*.98){fs*=avail*.98/w;w=avail*.98;}
+    W=Math.ceil((w+fs*.12)*dpr);H=Math.ceil(fs*1.12*dpr);
+    src=document.createElement("canvas");src.width=W;src.height=H;
+    const s=src.getContext("2d");s.font=font(fs*dpr);s.fillStyle=INK;s.textBaseline="alphabetic";
+    s.fillText(TXT,fs*.04*dpr,fs*.86*dpr);
+    data=s.getImageData(0,0,W,H).data;
+    cv.width=W;cv.height=H;cv.style.width=W/dpr+"px";cv.style.height=H/dpr+"px";
+  }
+  const A=(x,y)=>x<0||y<0||x>=W||y>=H?0:data[(y*W+x)*4+3]/255;
+  function draw(p){
+    // p: 0 = todo en píxeles grandes · 1 = estado final
+    ctx.clearRect(0,0,W,H);
+    const edge=.2*p, big=fs*dpr*(.08+(1-p)*.1);
+    const ex=Math.round(edge*W);
+    if(ex>0){ctx.save();ctx.beginPath();ctx.rect(0,0,ex,H);ctx.clip();ctx.drawImage(src,0,0);ctx.restore();}
+    ctx.fillStyle=INK;let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    let x=ex;
+    while(x<W){
+      const u=(x-ex)/Math.max(1,W-ex), s=Math.max(2,Math.round(2*dpr+(big-2*dpr)*Math.pow(u,1.25)));
+      for(let y=0;y<H;y+=s){
+        // media de varias muestras dentro del bloque
+        let a=0,n=0;const st=Math.max(1,Math.floor(s/3));
+        for(let yy=y+st/2;yy<y+s;yy+=st)for(let xx=x+st/2;xx<x+s;xx+=st){a+=A(xx|0,yy|0);n++;}
+        a/=n;const r=rnd();
+        if(a>.3){ if(!(u>.8&&r<.05)) ctx.fillRect(x,y,s,s);
+                   if(u>.75&&r>.975) ctx.fillRect(x+s*(r>.965?1:-1),y+s*(r>.95?1:-1),s,s); }   // píxeles sueltos al final
+      }
+      x+=s;
+    }
+  }
+  function start(){prep();
+    if(reduce){draw(1);return;}
+    const t0=performance.now(),ms=1700,ease=t=>1-Math.pow(1-t,3);
+    (function f(t){const k=Math.min(1,(t-t0)/ms);draw(ease(k));if(k<1)requestAnimationFrame(f);})(t0);
+  }
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{prep();draw(1);},120);});
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(start);
 })();
 </script>
 <footer>
