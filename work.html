@@ -96,7 +96,7 @@
 <div class="frame">
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
   <ul class="index" id="index"></ul>
-  <div class="foot"><span class="pg">— 01 —</span></div>
+  
 </div>
 
 <div id="hint" hidden></div>
@@ -187,7 +187,7 @@ const cubeG=el("g",{class:"cube"},svg), cubeF=CUBE.map(f=>({v:f,el:el("polygon",
 const indexEl=document.getElementById("index");
 const items=LAYERS.map((L,i)=>{
   const li=document.createElement("li");
-  li.innerHTML=`<a href="${L.href}"><span class="n">0${i+1}</span><span class="t">${L.title}</span><span class="d">${L.note}</span></a>`;
+  li.innerHTML=`<a href="${L.href}"><span class="t">${L.title}</span><span class="d">${L.note}</span></a>`;
   indexEl.appendChild(li); return li.firstChild;
 });
 

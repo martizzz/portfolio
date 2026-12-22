@@ -75,6 +75,23 @@ p:last-child{margin-bottom:0}
 .links a{display:inline-block;font-size:15px;border-bottom:1px solid var(--rule);padding-bottom:2px;margin:0 24px 10px 0;transition:border-color .2s}
 .links a:hover{border-color:var(--ink)}
 
+/* about me: frase grande + hoja tipo CV (títulos en mayúscula, listas limpias, columna derecha alineada a la derecha) */
+.cv .h{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.state{max-width:34em;margin:4vh 0 16vh}
+.state .h{color:var(--mute);font-size:11px;letter-spacing:.06em;margin-bottom:14px}
+.big{font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:500;margin:0 0 .9em;max-width:none}
+.big strong{font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.blk{margin-bottom:56px}
+.blk p{font-size:15px;line-height:1.5;max-width:30em}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{font-size:15px;line-height:1.45}
+.right{text-align:right;padding-top:30vh}
+.right li{margin-bottom:14px}
+.right li span{display:block}
+.lang li{display:flex;gap:14px}
+.lang li span{letter-spacing:.08em;color:var(--mute)}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:0}.right{text-align:left;padding-top:0}.state{margin-bottom:9vh}}
 /* pie y navegación entre secciones */
 footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
 .next{display:block}
@@ -107,31 +124,40 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
   <nav><a href="work.html">Index</a><a href="about.html" aria-current="page">About</a><a href="case-studies.html">Case studies</a><a href="contact.html">Contact</a></nav>
 </header>
-<main>
-  <div class="title reveal"><span class="n">01</span><h1>About</h1><span class="d">Who I am, how I work</span></div>
-  <section class="row reveal"><div class="label">Profile</div>
-    <div><p class="lead">I'm a <strong>UX researcher</strong> based in Barcelona, interested in the gap between how things are designed and <strong>how people actually use them</strong>.</p></div></section>
-  <section class="row reveal"><div class="label">How I work</div>
-    <div><p>Most of my work happens before anything gets designed: listening, observing, asking why, and turning what I find into decisions a team can act on. I like research that doesn't stay in a report: it ends up shaping the product.</p>
-    <p>I come from a background in communication and visual design, so I move comfortably between the research and the interface: from interviews and workshops to wireframes and prototypes.</p></div></section>
-  <section class="row reveal"><div class="label">Education</div>
-    <ul class="list">
-      <li>Master in User Experience and Interface Design<small>ESDi · 2025 — Present</small></li>
-      <li>Degree in Interactive Communication<small>Universitat Autònoma de Barcelona · 2021 — 2025</small></li>
-      <li>Photography Course<small>Federació Catalana de Fotografia · 2017 — 2019</small></li>
-    </ul></section>
-  <section class="row reveal"><div class="label">Skills</div>
-    <div class="tags"><span>User Experience</span><span>User Interface</span><span>Product Strategy</span><span>Project Management</span><span>Data Reporting</span><span>Graphic Design</span><span>Community Management</span></div></section>
-  <section class="row reveal"><div class="label">Tools</div>
-    <div class="tags"><span>Figma</span><span>Tableau</span><span>Adobe</span><span>Office</span><span>HTML, CSS, JS</span></div></section>
-  <section class="row reveal"><div class="label">Languages</div>
-    <ul class="list">
-      <li>Catalan<small>Native</small></li><li>Spanish<small>Native</small></li><li>English<small>Proficient</small></li>
-    </ul></section>
+<main class="cv">
+  <section class="state reveal">
+    <h1 class="h">About me</h1>
+    <p class="big">I help teams put <strong>people at the centre</strong> of what they build.</p>
+    <p class="big">I listen closely, look for the why behind what people do, and turn it into products that <strong>make sense in their lives</strong>.</p>
+  </section>
+
+  <div class="cols">
+    <div class="left">
+      <section class="blk reveal"><h2 class="h">How I work</h2>
+        <p>Most of my work happens before anything gets designed: listening, observing, asking why, and turning what I find into decisions a team can act on.</p>
+        <p>I come from communication and visual design, so I move between the research and the interface, from interviews and workshops to wireframes and prototypes.</p></section>
+      <section class="blk reveal"><h2 class="h">My skills</h2>
+        <ul><li>User research</li><li>User experience</li><li>User interface</li><li>Product strategy</li><li>Project management</li><li>Data reporting</li><li>Graphic design</li><li>Community management</li></ul></section>
+      <section class="blk reveal"><h2 class="h">Tools I use</h2>
+        <ul><li>Figma</li><li>Tableau</li><li>Adobe</li><li>Office</li><li>HTML, CSS, JS</li></ul></section>
+      <section class="blk reveal"><h2 class="h">Languages</h2>
+        <ul class="lang"><li>Catalan<span>+++++</span></li><li>Spanish<span>+++++</span></li><li>English<span>++++</span></li></ul></section>
+    </div>
+    <div class="right">
+      <section class="blk reveal"><h2 class="h">My experience</h2>
+        <ul><li>Research assistant<span>NTT Data · Digital Experience Research Center | 2026</span></li></ul></section>
+      <section class="blk reveal"><h2 class="h">Education</h2>
+        <ul>
+          <li>Master in User Experience and Interface Design<span>ESDi | 2025 – Present</span></li>
+          <li>Degree in Interactive Communication<span>Universitat Autònoma de Barcelona | 2021 – 2025</span></li>
+          <li>Photography course<span>Federació Catalana de Fotografia | 2017 – 2019</span></li>
+        </ul></section>
+    </div>
+  </div>
 </main>
 <footer>
-  <a class="next reveal" href="case-studies.html"><small>Next — 02</small><b>Case studies</b></a>
-  <div class="pg"><a href="work.html">← Back to index</a>— 01 —</div>
+  <a class="next reveal" href="case-studies.html"><small>Next</small><b>Case studies</b></a>
+  <div class="pg"><a href="work.html">← Back to index</a></div>
 </footer>
 <script>
 // aparición escalonada de los bloques
