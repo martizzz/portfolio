@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About — Martí Díaz</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin><link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f3f2ee;--ink:#111;--mute:rgba(17,17,17,.48);--rule:rgba(17,17,17,.16);
   /* SF en Apple; Inter Tight (la más cercana, libre) en el resto. Nada de Segoe/Arial */
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;
+  --sans:"General Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif;
   /* notas en serif tipo Times (ref. "come back.") y créditos en máquina de escribir (ref. tracklist) */
-  --serif:"Times New Roman",Times,serif;--mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif}
+  --serif:"Times New Roman",Times,serif;--mono:"General Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,sans-serif}
 *{box-sizing:border-box}
 /* grano de papel DETRÁS del contenido para que el texto quede nítido */
 html{background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
