@@ -132,7 +132,10 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
     <feGaussianBlur in="d" stdDeviation="1.4" result="b"/>
     <feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="3.2" intercept="-1.1"/></feComponentTransfer>
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="g"/>
-    <feDisplacementMap in="t" in2="g" scale="2"/>
+    <feDisplacementMap in="t" in2="g" scale="5" result="e"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="21" result="sp"/>
+    <feColorMatrix in="sp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.6" result="mask"/>
+    <feComposite in="e" in2="mask" operator="in"/>
   </filter>
 </svg>
 <main class="cv">
