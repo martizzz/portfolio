@@ -15,6 +15,7 @@
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:var(--sans);
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal}
   a{color:inherit;text-decoration:none}
+  svg a,svg a:focus,svg a:focus-visible,.layer{outline:none}  /* sin recuadro de foco: la capa ya se resalta */
 
   /* grano de papel muy suave, como las referencias escaneadas */
   body{background:transparent}html{background:var(--paper)}
@@ -27,6 +28,10 @@
   #scene polygon{fill:var(--paper);stroke:var(--ink);stroke-width:.75;stroke-linejoin:round}
   #scene line{stroke:var(--ink);stroke-width:.7;stroke-linecap:round}
   #scene .dash line{stroke-dasharray:4 4;stroke-width:.6}
+  @keyframes flow{to{stroke-dashoffset:-16}}          /* el trazo avanza como un flujo de datos */
+  #scene .pk{fill:var(--ink);stroke:none}
+  #scene .cube polygon{stroke-width:1}
+  @media (prefers-reduced-motion: reduce){#scene .dash line{animation:none!important}#scene .pk{display:none}}
   #scene .hit{fill:#000;fill-opacity:0;stroke:none;pointer-events:all}
   .layer{cursor:pointer;transition:opacity .35s ease}
   .dash{transition:opacity .35s ease}
@@ -90,12 +95,11 @@
 
 <div class="frame">
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
-  <div class="meta"><b>Index</b> — 04 layers<br>Barcelona, 2026</div>
   <ul class="index" id="index"></ul>
-  <div class="foot">Drag to rotate · select a layer<span class="pg">— 01 —</span></div>
+  <div class="foot"><span class="pg">— 01 —</span></div>
 </div>
 
-<div class="hint" id="hint"><span>Drag</span><i><em></em></i><span>to rotate</span></div>
+<div id="hint" hidden></div>
 <div id="label"></div>
 
 <script>
@@ -103,7 +107,6 @@
 const LAYERS=[
   {title:"About",        note:"Who I am, how I work",   href:"about.html"},
   {title:"Case studies", note:"Selected projects",      href:"case-studies.html"},
-  {title:"Other works",  note:"Design, identity, side projects",href:"other-works.html"},
   {title:"Contact",      note:"Let's talk",             href:"contact.html"},
 ];
 
@@ -133,7 +136,7 @@ pieces=pieces.filter(P=>Math.abs(area(P))>.25).map(P=>{
 function prism(P,y0,y1,dx=0,dz=0){
   const top=P.map(v=>[v[0]+dx,y1,v[1]+dz]), bot=P.map(v=>[v[0]+dx,y0,v[1]+dz]);
   const faces=[top.slice().reverse(),bot];
-  for(let i=0;i<P.length;i++){const j=(i+1)%P.length;faces.push([bot[i],bot[j],top[j],top[i]]);}
+  for(let i=0;i<P.length;i++){const j=(i+1)%P.length;faces.push([top[i],top[j],bot[j],bot[i]]);}
   return {faces,top,bot};
 }
 
@@ -151,17 +154,25 @@ pieces.forEach((k,i)=>{ if(rnd()<.3) return;
   const y=1.2+rnd()*.9, h=.8+rnd()*.9, pr=prism(k.P,y,y+h,(rnd()-.5)*.6,(rnd()-.5)*.6);
   layers[2].faces.push(...pr.faces); mids.push(pr); dashes.push([slab[i].bot[0],pr.top[0]]);
 });
-mids.forEach(m=>{ if(rnd()<.72) return;
-  const P=m.bot.map(v=>[v[0],v[2]]), y=-6+rnd()*.8, h=1.2+rnd()*1.6;
-  const pr=prism(P,y,y+h,(rnd()-.5)*.8,(rnd()-.5)*.8); layers[3].faces.push(...pr.faces);
-  dashes.push([m.bot[1%m.bot.length],pr.top[1%pr.top.length]]);
-});
+// las líneas de la capa superior bajan hasta la losa: también pasan información
+layers[0].lines.slice(0,7).forEach((l,i)=>{ const p=slab[(i*3)%slab.length].top[0]; dashes.push([[p[0],Y0,p[2]],p]); });
+
+// bloque macizo: cuando las capas se juntan, el conjunto se ve como un cubo entero
+const J=.5;                                    // separación de las capas al juntarse
+const CUBE=prism([[-S,-S],[S,-S],[S,S],[-S,S]],2.5,9.1).faces;
 
 // ---- DOM ----
 const NS="http://www.w3.org/2000/svg", svg=document.getElementById("scene"), label=document.getElementById("label");
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
 const dashG=el("g",{class:"dash"});
-dashes.forEach(d=>d.el=el("line",{},dashG));
+// cada conexión lleva un trazo que fluye y un pequeño paquete que viaja por ella
+dashes.forEach((d,i)=>{
+  d.el=el("line",{},dashG);
+  const dur=(1.1+((i*37)%10)/10).toFixed(2), up=i%3===0;
+  d.el.style.animation=`flow ${dur}s linear infinite${up?" reverse":""}`;
+  d.dot=el("circle",{r:1.7,class:"pk"},dashG);
+  d.speed=.00022+((i*53)%10)*.00003; d.phase=((i*.37)%1); d.up=up;
+});
 const groups=layers.map((L,i)=>{
   const a=el("a",{class:"layer",href:LAYERS[i].href,"aria-label":LAYERS[i].title});
   if(L.hit) L.hitEl=el("polygon",{class:"hit"},a);
@@ -170,7 +181,8 @@ const groups=layers.map((L,i)=>{
   return a;
 });
 // orden fijo de pintado: discontinuas, luego capas de abajo arriba
-svg.appendChild(dashG); [3,2,1,0].forEach(i=>svg.appendChild(groups[i]));
+svg.appendChild(dashG); [2,1,0].forEach(i=>svg.appendChild(groups[i]));
+const cubeG=el("g",{class:"cube"},svg), cubeF=CUBE.map(f=>({v:f,el:el("polygon",{},cubeG)}));
 // índice lateral
 const indexEl=document.getElementById("index");
 const items=LAYERS.map((L,i)=>{
@@ -181,15 +193,15 @@ const items=LAYERS.map((L,i)=>{
 
 // ---- cámara ----
 const YAW=-.75, PITCH=.5;
-let yaw=YAW, pitch=PITCH, scale=1, cx=0, cy=0, explode=1, fade=[1,1,1,1], dashFade=1;
+let yaw=YAW, pitch=PITCH, scale=1, cx=0, cy=0, explode=1, fade=[1,1,1], dashFade=1, cubeOp=0, clock=0;
 const MID=4;
 function resize(){
   const W=innerWidth,H=innerHeight, mobile=W<=700;
   scale=Math.min(W/(mobile?16:22),H/31); cx=mobile?W/2:W*.56; cy=H/2;
 }
 resize();addEventListener("resize",resize);
-function proj([x,y,z]){
-  y=MID+(y-MID)*explode;                         // separación entre capas (anima en la intro)
+function proj([x,y,z],raw){
+  if(raw!==true) y=MID+(y-MID)*explode;          // separación entre capas (anima en la intro)
   const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const x1=x*ca-z*sa, z1=x*sa+z*ca, y2=y*cp-z1*sp, z2=y*sp+z1*cp;
   return [cx+x1*scale, cy-(y2-3.5)*scale, z2];
@@ -198,8 +210,20 @@ const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
 const setLine=(e,a,b)=>{e.setAttribute("x1",a[0].toFixed(1));e.setAttribute("y1",a[1].toFixed(1));e.setAttribute("x2",b[0].toFixed(1));e.setAttribute("y2",b[1].toFixed(1));};
 function draw(){
   dashG.style.opacity=hovered<0?dashFade:"";
-  dashes.forEach(d=>setLine(d.el,proj(d[0]),proj(d[1])));
-  [3,2,1,0].forEach(i=>{
+  dashes.forEach(d=>{
+    const a=proj(d[0]),b=proj(d[1]); setLine(d.el,a,b);
+    let p=(clock*d.speed+d.phase)%1; if(d.up) p=1-p;
+    d.dot.setAttribute("cx",(a[0]+(b[0]-a[0])*p).toFixed(1)); d.dot.setAttribute("cy",(a[1]+(b[1]-a[1])*p).toFixed(1));
+    d.dot.style.opacity=Math.sin(p*Math.PI).toFixed(2);   // aparece y se apaga en los extremos
+  });
+  // bloque macizo
+  cubeG.style.opacity=cubeOp; cubeG.style.display=cubeOp>0?"":"none";
+  if(cubeOp>0) cubeF.forEach(f=>{
+    const P=f.v.map(v=>proj(v,true));
+    let s=0;for(let k=0;k<P.length;k++){const q=P[(k+1)%P.length];s+=P[k][0]*q[1]-q[0]*P[k][1];}
+    f.el.style.display=s<0?"":"none"; if(s<0) f.el.setAttribute("points",pts(P));
+  });
+  [2,1,0].forEach(i=>{
     const L=layers[i], g=groups[i];
     g.style.opacity=hovered<0?fade[i]:"";
     if(L.hitEl) L.hitEl.setAttribute("points",pts(L.hit.map(proj)));
@@ -238,7 +262,9 @@ items.forEach((a,i)=>{
 // ---- arrastre con inercia ----
 let drag=null, moved=0, vel=0, touched=false, idle=0;
 const hint=document.getElementById("hint");
-svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0;vel=0;svg.classList.add("drag");});
+let downLayer=-1;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0;vel=0;svg.classList.add("drag");
+  const g=e.target.closest&&e.target.closest(".layer"); downLayer=g?groups.indexOf(g):-1;});
 addEventListener("pointermove",e=>{
   label.style.left=e.clientX+"px"; label.style.top=e.clientY+"px";
   if(!drag) return;
@@ -247,9 +273,29 @@ addEventListener("pointermove",e=>{
   drag={x:e.clientX,y:e.clientY}; idle=0;
   if(moved>6){ if(!touched){touched=true;hint.classList.remove("on");} setHover(-1); label.style.opacity=0; }
 });
-const end=()=>{drag=null;svg.classList.remove("drag");};
-addEventListener("pointerup",end); addEventListener("pointercancel",end);
-svg.addEventListener("click",e=>{ if(moved>6) e.preventDefault(); },true);
+// el clic se resuelve aquí: el dibujo reordena sus piezas en cada fotograma y el navegador
+// pierde el "click" nativo del enlace, así que se navega al soltar sin haber arrastrado
+const go=href=>{ if(window.goTo) goTo(href); else location.href=href; };
+addEventListener("pointerup",e=>{
+  const tap=drag&&moved<=6&&downLayer>=0;
+  drag=null;svg.classList.remove("drag");
+  if(tap) go(LAYERS[downLayer].href);
+  downLayer=-1;
+});
+addEventListener("pointercancel",()=>{drag=null;downLayer=-1;svg.classList.remove("drag");});
+// el clic de ratón ya se ha gestionado; el de teclado (Enter, detail 0) sigue su curso
+svg.addEventListener("click",e=>{ if(e.detail>0||moved>6) e.preventDefault(); },true);
+
+// cámara actual, para que la transición empiece exactamente desde lo que se ve
+window.artifactCamera=()=>{
+  const cp=Math.cos(pitch), F=explode>0?MID+(3.5/cp-MID)/explode:MID;
+  const o=[0,1,2].map(k=>hovered>=0?(k===hovered?1:.14):fade[k]);
+  return {yaw,pitch,explode,scale,cx,cy,F,o0:o[0],o1:o[1],o2:o[2],dash:hovered>=0?.14:dashFade,cube:cubeOp};
+};
+window.onArtifactLeave=()=>{
+  svg.style.visibility="hidden"; label.style.opacity=0;
+  const fr=document.querySelector(".frame"); fr.style.transition="opacity .5s ease"; fr.style.opacity=0;
+};
 
 // ---- intro: las capas se ensamblan, gira y hace un pequeño vaivén ----
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -257,14 +303,15 @@ const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
 const easeIO=t=>{t=Math.min(1,Math.max(0,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
 let t0=0, last=0, introDone=reduce;
 function intro(t){
-  // 0–2.6 s: se despliega desde comprimido y gira hasta su posición
-  const k=easeIO(t/2600);
-  explode=.12+.88*k;
-  yaw=YAW+1.6*(1-k);
-  pitch=PITCH+.35*(1-k);
-  fade=[0,1,2,3].map(i=>ease((t-300-i*220)/900));   // de abajo arriba
-  fade.reverse();
-  dashFade=ease((t-1700)/800);
+  // 0–0.7 s: un bloque macizo, entero, que gira; luego se abre en sus capas
+  const k=easeIO((t-700)/2100), r=easeIO(t/2800);
+  explode=J+(1-J)*k;
+  yaw=YAW+1.6*(1-r);
+  pitch=PITCH+.35*(1-r);
+  svg.style.opacity=ease(t/500);
+  cubeOp=1-ease((t-650)/380);                       // el bloque se disuelve justo cuando las capas se separan
+  fade=[ease((t-1000)/800),1,1];                    // la trama superior aparece al abrirse
+  dashFade=ease((t-1800)/700);
   // 2.8–4.6 s: vaivén suave para sugerir que se puede girar
   if(t>2800) yaw=YAW+Math.sin((t-2800)/1800*Math.PI*2)*.38*(1-ease((t-2800)/1800));
   if(t>2600 && t<8600 && !touched) hint.classList.add("on");
@@ -273,10 +320,10 @@ function intro(t){
 }
 function loop(now){
   if(!t0){t0=now;last=now;}
-  const dt=now-last; last=now; idle+=dt;
+  const dt=now-last; last=now; idle+=dt; clock+=reduce?0:dt;
   if(!introDone && !touched && !drag) intro(now-t0);
   else{
-    if(!introDone){introDone=true;explode=1;fade=[1,1,1,1];dashFade=1;}
+    if(!introDone){introDone=true;explode=1;fade=[1,1,1];dashFade=1;cubeOp=0;svg.style.opacity=1;}
     if(!drag){
       yaw+=vel; vel*=.94;                                   // inercia al soltar
       if(!reduce && idle>3000) yaw+=dt*.00005;              // giro muy lento en reposo
@@ -287,6 +334,199 @@ function loop(now){
 // tras unos segundos, la pista se oculta sola
 
 requestAnimationFrame(loop);
+</script>
+<!-- transición: el artefacto del índice lleva de una sección a otra -->
+<svg id="art-fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;visibility:hidden"></svg>
+<style>
+  #art-fx polygon{fill:#f3f2ee;stroke:#111;stroke-width:.75;stroke-linejoin:round}
+  #art-fx line{stroke:#111;stroke-width:.7;stroke-linecap:round}
+  #art-fx .d line{stroke-dasharray:4 4;stroke-width:.6;animation:artflow 1.4s linear infinite}
+  #art-fx .c polygon{stroke-width:1}
+  @keyframes artflow{to{stroke-dashoffset:-16}}
+</style>
+<script>
+(function(){
+  const fx=document.getElementById("art-fx"),NS="http://www.w3.org/2000/svg";
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY="mdz-art";
+  // nivel del artefacto que ocupa cada sección (0 arriba … 2 abajo)
+  const LEVEL={"about.html":0,"case-studies.html":1,"case-derc.html":1,"contact.html":2};
+  const pageOf=h=>(h||"").split("#")[0].split("?")[0].split("/").pop()||"index.html";
+  // la página actual: por su dirección, o por el enlace marcado como actual en el menú
+  const cur=document.querySelector("nav a[aria-current]"), byUrl=pageOf(location.pathname);
+  const here=(byUrl in LEVEL||!cur)?byUrl:pageOf(cur.getAttribute("href"));
+
+  // ---- misma geometría que el índice (misma semilla) ----
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const S=5,MID=4,YAW=-.75,PITCH=.5,LC=[14,8.4,2.4],J=.5;
+  const cuts=[];
+  for(let i=0;i<9;i++){const a=rnd()*Math.PI;cuts.push({p:[(rnd()*2-1)*S*.8,(rnd()*2-1)*S*.8],d:[Math.cos(a),Math.sin(a)]});}
+  function split(poly,{p,d}){
+    const side=v=>d[0]*(v[1]-p[1])-d[1]*(v[0]-p[0]);const A=[],B=[];
+    for(let i=0;i<poly.length;i++){
+      const u=poly[i],v=poly[(i+1)%poly.length],su=side(u),sv=side(v);
+      (su>=0?A:B).push(u);
+      if((su>0&&sv<0)||(su<0&&sv>0)){const t=su/(su-sv);const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];A.push(q);B.push(q);}
+    }
+    return [A,B].filter(x=>x.length>=3);
+  }
+  const area=P=>P.reduce((s,v,i)=>{const w=P[(i+1)%P.length];return s+v[0]*w[1]-w[0]*v[1]},0)/2;
+  let pieces=[[[-S,-S],[S,-S],[S,S],[-S,S]]];
+  cuts.forEach(c=>{pieces=pieces.flatMap(P=>split(P,c));});
+  pieces=pieces.filter(P=>Math.abs(area(P))>.25).map(P=>{
+    if(area(P)<0)P=P.slice().reverse();
+    const cx=P.reduce((s,v)=>s+v[0],0)/P.length, cz=P.reduce((s,v)=>s+v[1],0)/P.length;
+    return {P:P.map(v=>[cx+(v[0]-cx)*.9,cz+(v[1]-cz)*.9])};
+  });
+  function prism(P,y0,y1,dx=0,dz=0){
+    const top=P.map(v=>[v[0]+dx,y1,v[1]+dz]), bot=P.map(v=>[v[0]+dx,y0,v[1]+dz]);
+    const faces=[top.slice().reverse(),bot];
+    for(let i=0;i<P.length;i++){const j=(i+1)%P.length;faces.push([top[i],top[j],bot[j],bot[i]]);}
+    return {faces,top,bot};
+  }
+  const layers=[0,1,2].map(()=>({faces:[],lines:[]})),dashes=[],Y0=14;
+  for(let i=0;i<22;i++){
+    const a=rnd()*Math.PI, o=(rnd()*2-1)*S*.9, l=S*(1+rnd()*.6), nx=-Math.sin(a), nz=Math.cos(a), cx=nx*o, cz=nz*o;
+    layers[0].lines.push([[cx-Math.cos(a)*l,Y0,cz-Math.sin(a)*l],[cx+Math.cos(a)*l,Y0,cz+Math.sin(a)*l]]);
+  }
+  const slab=pieces.map(k=>{const h=1.3+rnd()*.5;const pr=prism(k.P,8-h*.3,8+h*.7);layers[1].faces.push(...pr.faces);return pr;});
+  pieces.forEach((k,i)=>{ if(rnd()<.3) return;
+    const y=1.2+rnd()*.9, h=.8+rnd()*.9, pr=prism(k.P,y,y+h,(rnd()-.5)*.6,(rnd()-.5)*.6);
+    layers[2].faces.push(...pr.faces); dashes.push([slab[i].bot[0],pr.top[0]]);
+  });
+  layers[0].lines.slice(0,7).forEach((l,i)=>{ const p=slab[(i*3)%slab.length].top[0]; dashes.push([[p[0],Y0,p[2]],p]); });
+  const CUBE=prism([[-S,-S],[S,-S],[S,S],[-S,S]],2.5,9.1).faces;   // el bloque entero (ya con las capas juntas)
+
+  // ---- dibujo ----
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
+  const bg=el("rect",{x:0,y:0,width:"100%",height:"100%",fill:"#f3f2ee"},fx);
+  const dashG=el("g",{class:"d"},fx);
+  dashes.forEach(d=>d.el=el("line",{},dashG));
+  const G=layers.map(()=>el("g",{}));
+  [2,1,0].forEach(i=>fx.appendChild(G[i]));
+  layers.forEach((L,i)=>{
+    L.faces=L.faces.map(f=>({v:f,el:el("polygon",{},G[i])}));
+    L.lines=L.lines.map(l=>({v:l,el:el("line",{},G[i])}));
+  });
+  const cubeG=el("g",{class:"c"},fx), cubeF=CUBE.map(f=>({v:f,el:el("polygon",{},cubeG)}));
+  function proj([x,y,z],c,raw){
+    if(!raw) y=MID+(y-MID)*c.explode;
+    const ca=Math.cos(c.yaw),sa=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+    const x1=x*ca-z*sa, z1=x*sa+z*ca, y2=y*cp-z1*sp, z2=y*sp+z1*cp, F=(MID+(c.F-MID)*c.explode)*cp;
+    return [c.cx+x1*c.scale, c.cy-(y2-F)*c.scale, z2];
+  }
+  const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const setLine=(e,a,b)=>{e.setAttribute("x1",a[0].toFixed(1));e.setAttribute("y1",a[1].toFixed(1));e.setAttribute("x2",b[0].toFixed(1));e.setAttribute("y2",b[1].toFixed(1));};
+  const facing=P=>{let s=0;for(let k=0;k<P.length;k++){const q=P[(k+1)%P.length];s+=P[k][0]*q[1]-q[0]*P[k][1];}return s<-.5;};
+  function draw(c){
+    fx.style.opacity=c.op; bg.style.opacity=c.bg; dashG.style.opacity=c.dash;
+    dashes.forEach(d=>setLine(d.el,proj(d[0],c),proj(d[1],c)));
+    layers.forEach((L,i)=>{
+      G[i].style.opacity=c["o"+i];
+      L.lines.forEach(l=>setLine(l.el,proj(l.v[0],c),proj(l.v[1],c)));
+      const vis=[];
+      L.faces.forEach(f=>{
+        const P=f.v.map(v=>proj(v,c));
+        if(!facing(P)){f.el.style.display="none";return;}
+        f.el.style.display="";f.el.setAttribute("points",pts(P));
+        f.d=P.reduce((t,p)=>t+p[2],0)/P.length; vis.push(f);
+      });
+      vis.sort((a,b)=>a.d-b.d).forEach(f=>G[i].appendChild(f.el));
+    });
+    cubeG.style.opacity=c.cube; cubeG.style.display=c.cube>0?"":"none";
+    if(c.cube>0) cubeF.forEach(f=>{const P=f.v.map(v=>proj(v,c,true));
+      f.el.style.display=facing(P)?"":"none"; if(facing(P)) f.el.setAttribute("points",pts(P));});
+  }
+
+  // ---- vistas ----
+  const Wd=()=>innerWidth,Hd=()=>innerHeight;
+  const base=()=>({yaw:YAW,pitch:PITCH,explode:1,scale:Math.min(Wd()/22,Hd()/31),cx:Wd()/2,cy:Hd()/2,F:MID,
+                   o0:1,o1:1,o2:1,dash:1,cube:0,bg:0,op:1});
+  const set=(c,o)=>Object.assign({},c,o);
+  // vista de un nivel: el artefacto de perfil, centrado en ese nivel y los demás apagados
+  function levelView(l){const c=base();c.scale*=1.6;c.F=LC[l];c.bg=1;c.dash=.25;
+    for(let k=0;k<3;k++)c["o"+k]=k===l?1:.1;return c;}
+  // las capas se juntan en el centro de la pantalla (aún sin el bloque)
+  const joined=c=>set(c,{explode:J,F:MID+1.8/J,cx:Wd()/2,cy:Hd()/2,pitch:PITCH,
+                          yaw:YAW+Math.round((c.yaw-YAW)/(Math.PI/2))*(Math.PI/2),o0:0,o1:1,o2:1,dash:0});
+
+  const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
+  function tween(a,b,ms,ease){
+    return new Promise(res=>{const t0=performance.now();
+      (function f(now){const t=Math.min(1,Math.max(0,(now-t0)/ms)),k=(ease||easeIO)(t),c={};
+        for(const key in b)c[key]=a[key]+(b[key]-a[key])*k;
+        draw(c); t<1?requestAnimationFrame(f):res(c);})(t0);});
+  }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const show=()=>{fx.style.visibility="visible";};
+  const hide=()=>{fx.style.visibility="hidden";fx.style.pointerEvents="none";};
+  // el bloque ya formado se apaga y queda solo el papel
+  async function cubeAway(c){
+    c=await tween(c,set(c,{cube:1}),260,easeOut); await wait(220);
+    return tween(c,set(c,{bg:1,cube:0,o0:0,o1:0,o2:0,dash:0}),420,easeOut);
+  }
+  let busy=false;
+
+  // ---- salir ----
+  window.goTo=async function(href){
+    if(reduce){location.href=href;return;}
+    if(busy)return; busy=true;
+    const li=LEVEL[here], lj=LEVEL[pageOf(href)];
+    show(); fx.style.pointerEvents="auto";
+    let c, mode={m:"plain"};
+    if(window.artifactCamera){
+      // desde el índice: las capas se juntan en un bloque entero, que se apaga, y entra la sección
+      c=window.artifactCamera(); c.bg=0; c.op=1; draw(c);
+      window.onArtifactLeave&&window.onArtifactLeave();
+      c=await tween(c,joined(c),900);
+      await cubeAway(c);
+    }else if(li!==undefined){
+      // desde una sección: se ve su nivel del artefacto
+      const a=levelView(li); a.op=0; draw(a);
+      c=await tween(a,set(a,{op:1}),300,easeOut);
+      if(lj!==undefined){
+        // sube o baja hasta el nivel de destino y la sección nueva aparece desde ahí
+        if(lj!==li) c=await tween(c,levelView(lj),600+260*Math.abs(lj-li));
+        mode={m:"level",l:lj};
+      }else{
+        // vuelve al índice: las capas se juntan en el bloque
+        c=await tween(c,joined(set(base(),{bg:1})),850);
+        await cubeAway(c);
+      }
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:0,op:1}); draw(a);
+      await tween(a,set(a,{bg:1}),380,easeOut);
+    }
+    sessionStorage.setItem(KEY,JSON.stringify(mode)); location.href=href;
+  };
+
+  // ---- entrar ----
+  function enter(){
+    const raw=sessionStorage.getItem(KEY); if(!raw)return; sessionStorage.removeItem(KEY);
+    if(reduce)return;
+    let mode={m:"plain"}; try{mode=JSON.parse(raw)||mode;}catch(e){}
+    show();
+    if(mode.m==="level"&&LEVEL[here]===mode.l){
+      // el nivel del artefacto se desvanece y deja ver la sección
+      const a=levelView(mode.l); draw(a);
+      tween(a,set(a,{op:0}),650,easeOut).then(hide);
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:1}); draw(a);
+      tween(a,set(a,{bg:0}),520,easeOut).then(hide);
+    }
+  }
+
+  document.addEventListener("click",e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest&&e.target.closest("a");if(!a)return;
+    const href=a.getAttribute("href")||a.getAttribute("xlink:href");
+    if(!href||a.target==="_blank"||!/^[\w-]+\.html(#.*)?$/.test(href)||pageOf(href)==="derc-report.html")return;
+    e.preventDefault();goTo(href);
+  });
+  // al volver atrás con la caché del navegador, la pantalla no puede quedarse tapada
+  addEventListener("pageshow",ev=>{if(ev.persisted){busy=false;hide();}});
+  enter();
+})();
 </script>
 </body>
 </html>

@@ -54,8 +54,7 @@ p:last-child{margin-bottom:0}
 .tags span{font-size:12.5px;border:1px solid var(--rule);border-radius:999px;padding:5px 12px}
 
 /* casos */
-.case{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:32px;padding:38px 0;border-top:1px solid var(--rule)}
-.case:last-of-type{border-bottom:1px solid var(--rule)}
+.case{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:32px;padding:38px 0}
 .case h2{margin:0 0 .35em;font-size:clamp(26px,3.2vw,44px);line-height:1;font-weight:600;letter-spacing:-.03em}
 .case .meta{font-family:var(--serif);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-bottom:22px}
 .case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 32px;margin:22px 0 0}
@@ -105,7 +104,7 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
 <body>
 <header class="top">
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
-  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="other-works.html">Other works</a><a href="contact.html">Contact</a></nav>
+  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="contact.html">Contact</a></nav>
 </header>
 <main>
   <div class="title reveal"><span class="n">02</span><h1>Case studies</h1><span class="d">Selected projects</span></div>
@@ -144,9 +143,222 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   </div></article>
 </main>
 <footer>
-  <a class="next reveal" href="other-works.html"><small>Next — 03</small><b>Other works</b></a>
+  <a class="next reveal" href="contact.html"><small>Next — 03</small><b>Contact</b></a>
   <div class="pg"><a href="work.html">← Back to index</a>— 02 —</div>
 </footer>
+<!-- fondo: Barcelona vista desde arriba, con el trazo del cubo; el scroll acerca la cámara a una zona por caso -->
+<style>
+  #city{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.85) 8%,rgba(0,0,0,.3) 26%,rgba(0,0,0,.2) 100%);
+            mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.85) 8%,rgba(0,0,0,.3) 26%,rgba(0,0,0,.2) 100%)}
+  #city path{fill:none;stroke:#111;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  #city .blk{fill:#f3f2ee;stroke-width:.7;stroke-opacity:.62}
+  #city .old{fill:#f3f2ee;stroke-width:.6;stroke-opacity:.55}
+  #city .park{stroke-width:.6;stroke-opacity:.45;stroke-dasharray:2 4}
+  #city .topo{stroke-width:.6;stroke-opacity:.4}
+  #city .sea{stroke-width:.6;stroke-opacity:.28;stroke-dasharray:10 8}
+  #city .coast{stroke-width:.9;stroke-opacity:.7}
+  #city .mark{stroke-width:.8;stroke-opacity:.75}
+  @media (max-width:760px){
+    #city{-webkit-mask-image:none;mask-image:none;opacity:.45}
+  }
+</style>
+<svg id="city" aria-hidden="true"><g id="city-cam"></g></svg>
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg", cam=document.getElementById("city-cam"), svg=document.getElementById("city");
+
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seed=2026; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+  // ---- unidades: manzanas del Eixample (i hacia el mar, j a lo largo de la costa) ----
+  const P=134, B=113, C=19;                       // paso de la retícula, manzana y chaflán (en metros)
+  const toW=([i,j])=>{const u=i*P,v=j*P;return [(u-v)*.7071,(u+v)*.7071];};   // la retícula a 45°, como en el plano
+  const pr=pts=>pts.map(q=>[q[0]*P,q[1]*P]);       // de manzanas a metros
+
+  // ---- geometría plana ----
+  const area=Q=>Q.reduce((s,v,k)=>{const w=Q[(k+1)%Q.length];return s+v[0]*w[1]-w[0]*v[1]},0)/2;
+  const cen=Q=>[Q.reduce((s,v)=>s+v[0],0)/Q.length,Q.reduce((s,v)=>s+v[1],0)/Q.length];
+  const norm=([x,y])=>{const l=Math.hypot(x,y);return [x/l,y/l];};
+  function clip(Q,p,d,o,keep){                     // semiplano: lado "keep" de la recta desplazada o
+    const s=v=>(d[0]*(v[1]-p[1])-d[1]*(v[0]-p[0])-o)*keep, R=[];
+    for(let k=0;k<Q.length;k++){const a=Q[k],b=Q[(k+1)%Q.length],sa=s(a),sb=s(b);
+      if(sa>=0)R.push(a);
+      if((sa>=0)!==(sb>=0)){const t=sa/(sa-sb);R.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
+    return R;
+  }
+  function inside(pt,Q){let c=false;for(let a=0,b=Q.length-1;a<Q.length;b=a++){
+    if((Q[a][1]>pt[1])!==(Q[b][1]>pt[1])&&pt[0]<(Q[b][0]-Q[a][0])*(pt[1]-Q[a][1])/(Q[b][1]-Q[a][1])+Q[a][0])c=!c;}return c;}
+  const shrink=(Q,f)=>{const c=cen(Q);return Q.map(v=>[c[0]+(v[0]-c[0])*f,c[1]+(v[1]-c[1])*f]);};
+  // trocea un polígono convexo como las piezas del cubo: cortes casi perpendiculares a su lado más largo
+  function subdivide(Q,min,jit,out){
+    if(Math.abs(area(Q))<min){out.push(Q);return;}
+    let L=0,e=0;for(let k=0;k<Q.length;k++){const a=Q[k],b=Q[(k+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>L){L=l;e=k;}}
+    const a=Q[e],b=Q[(e+1)%Q.length],t=.35+rnd()*.3,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2+(rnd()-.5)*jit,d=[Math.cos(ang),Math.sin(ang)];
+    [clip(Q,p,d,0,1),clip(Q,p,d,0,-1)].forEach(R=>{if(R.length>2&&Math.abs(area(R))>min*.08)subdivide(R,min,jit,out);});
+  }
+
+  // ---- avenidas que cortan la retícula (en manzanas; tramo t a lo largo de la dirección) ----
+  function strip(a,b,w,t0=-1e9,t1=1e9){const p=[a[0]*P,a[1]*P],d=norm([(b[0]-a[0]),(b[1]-a[1])]);return {p,d,w:w*P,t0:t0*P,t1:t1*P};}
+  const STRIPS=[
+    strip([16,-4],[2,23],.27),                    // Diagonal
+    strip([10.2,8.2],[0,-2],.2,0),                // Meridiana, desde Glòries
+    strip([10,-4],[10,30],.16),                    // Gran Via
+    strip([4,21],[10.6,21],.14,-.2,6.8),          // Passeig de Gràcia
+    strip([14.3,27.6],[8.3,31.2],.18),            // Paral·lel
+    strip([0,-4],[16,-4],.15),                     // Rondas / avenidas paralelas al mar
+  ];
+  const REG={
+    vella:pr([[10.65,19],[10.65,25.6],[14.3,27.6],[14.7,24.6],[15.6,21.2],[13.6,18.6]]),
+    park:pr([[11.1,15.9],[11.1,18.6],[13.6,18.6],[14.3,16.3]]),
+    barca:pr([[15.6,21.2],[14.7,24.6],[18.3,23.4]]),
+    gracia:pr([[-2.2,16.4],[-2.2,22.6],[1.9,23.2],[5.3,16.8]]),
+    corts:pr([[-2.2,22.6],[-2.2,33],[5.6,33],[5.6,26.2],[1.9,23.2]]),
+    sec:pr([[10.65,25.6],[14.3,27.6],[9.3,30.5],[9.3,28.2]]),
+    sants:pr([[5.6,28.3],[5.6,35],[10.6,35],[9.3,30.5],[9.3,28.3]]),
+    alta:pr([[-2.2,6],[-2.2,44],[-15,44],[-15,6]]),          // Sant Gervasi, Sarrià, Pedralbes: trama irregular hacia la sierra
+  };
+  const GLORIES=[10.2*P,8.2*P], SF=[6,12];
+  const coast=j=>j<20.6?16.6:j<24.8?99:j<27.8?14.6:99;   // fuera de la costa no hay manzanas
+
+  // ---- Eixample: manzanas achaflanadas, recortadas por las avenidas ----
+  const blocks=[];
+  for(let i=-15;i<17;i++)for(let j=-17;j<44;j++){
+    const u0=i*P+10,v0=j*P+10,c=[u0+B/2,v0+B/2];
+    if(c[0]>coast(c[1]/P)*P-B/2) continue;
+    if(Object.values(REG).some(R=>inside(c,R))) continue;
+    if(Math.hypot(c[0]-GLORIES[0],c[1]-GLORIES[1])<1.45*P) continue;
+    if(c[1]/P>24&&c[0]/P>9.3&&c[1]/P>25.6) continue;
+    if(Math.hypot((c[0]/P-15.6)/3.3,(c[1]/P-33)/3.8)<1) continue;   // Montjuïc
+    if(i===10&&j===21) continue;                              // plaça de Catalunya
+    let Q=[[u0+C,v0],[u0+B-C,v0],[u0+B,v0+C],[u0+B,v0+B-C],[u0+B-C,v0+B],[u0+C,v0+B],[u0,v0+B-C],[u0,v0+C]];
+    let parts=[Q];
+    STRIPS.forEach(s=>{
+      parts=parts.flatMap(R=>{const cc=cen(R),t=(cc[0]-s.p[0])*s.d[0]+(cc[1]-s.p[1])*s.d[1];
+        if(t<s.t0||t>s.t1)return [R];
+        return [clip(R,s.p,s.d,s.w,1),clip(R,s.p,s.d,-s.w,-1)].filter(x=>x.length>2&&Math.abs(area(x))>300);});
+    });
+    blocks.push(...parts);
+    if(i===SF[0]&&j===SF[1]){                                 // la Sagrada Família, una cruz dentro de su manzana
+      const m=[u0+B/2,v0+B/2],a=22,b=40;
+      blocks.push([[m[0]-a,m[1]-b],[m[0]+a,m[1]-b],[m[0]+a,m[1]-a],[m[0]+b,m[1]-a],[m[0]+b,m[1]+a],[m[0]+a,m[1]+a],[m[0]+a,m[1]+b],[m[0]-a,m[1]+b],[m[0]-a,m[1]+a],[m[0]-b,m[1]+a],[m[0]-b,m[1]-a],[m[0]-a,m[1]-a]]);
+    }
+  }
+
+  // ---- tramas irregulares: Ciutat Vella (con la Rambla y Via Laietana), Gràcia, Les Corts, Poble-sec, Sants, Barceloneta ----
+  const old=[];
+  function fabric(R,min,jit,f,cuts=[]){
+    let parts=[R];
+    cuts.forEach(s=>{parts=parts.flatMap(Q=>[clip(Q,s.p,s.d,s.w,1),clip(Q,s.p,s.d,-s.w,-1)].filter(x=>x.length>2));});
+    parts.forEach(Q=>{const o=[];subdivide(Q,min,jit,o);o.forEach(x=>old.push(shrink(x,f)));});
+  }
+  fabric(REG.vella,2600,1.1,.84,[strip([10.65,22.1],[14.7,23.4],.09),strip([10.65,20.4],[14.6,20.9],.08)]);
+  fabric(REG.gracia,5200,.5,.84);
+  fabric(REG.corts,9000,.6,.86);
+  fabric(REG.sec,4200,.35,.85);
+  fabric(REG.sants,7000,.55,.86);
+  fabric(REG.barca,2400,.12,.8);
+  fabric(REG.alta,16000,.7,.87);
+
+  // ---- costa, mar, puerto, parques, Montjuïc ----
+  const lines=[];                                  // polilíneas en manzanas
+  const coastLine=[[16.6,-18],[16.6,20.6],[15.6,21.2],[18.3,23.4],[14.7,24.6],[14.6,27.8],[17.8,29],[18.4,37],[19,46]];
+  for(let k=1;k<=14;k++) lines.push({c:"sea",p:coastLine.map(([i,j])=>[i+1.15*Math.pow(k,1.15)+(j>24?1.6:0),j])});
+  const port=[[[15.1,25],[16.4,25],[16.4,26.1],[15.1,26.1]],[[15.3,26.6],[18.1,26.4],[18.2,27.2],[15.4,27.4]],
+              [[16.8,24.2],[18.5,23.9],[18.7,24.9],[17,25.1]],[[18.6,27.6],[20.4,27.5],[20.5,30.5],[18.8,30.6]]];
+  port.forEach(Q=>blocks.push(pr(Q)));
+  // Ciutadella y los anillos de Glòries
+  const ring=(c,r,n=40)=>Array.from({length:n+1},(_,k)=>[c[0]/P+r*Math.cos(k/n*2*Math.PI),c[1]/P+r*Math.sin(k/n*2*Math.PI)]);
+  lines.push({c:"park",p:[[11.3,16.2],[13.3,18.3]]},{c:"park",p:[[11.3,18.3],[14,16.5]]},{c:"park",p:ring([12.5*P,17.3*P],.55)});
+  lines.push({c:"mark",p:ring(GLORIES,1.05)},{c:"park",p:ring(GLORIES,.55)},{c:"mark",p:ring([10.5*P,21.5*P],.28)});
+  // Montjuïc: curvas de nivel
+  for(let k=0;k<6;k++){const r=3.4-k*.52,n=70,ph=rnd()*6;
+    lines.push({c:"topo",p:Array.from({length:n+1},(_,q)=>{const a=q/n*2*Math.PI,w=1+.07*Math.sin(a*3+ph)+.04*Math.sin(a*5+k);
+      return [15.6+r*.85*w*Math.cos(a),33+r*w*Math.sin(a)];})});}
+  lines.push({c:"coast",p:coastLine});
+
+  // ---- dibujo ----
+  const dPoly=Q=>"M"+Q.map(v=>toW([v[0]/P,v[1]/P]).map(n=>n.toFixed(1)).join(",")).join("L")+"Z";
+  const dLine=L=>"M"+L.map(v=>toW(v).map(n=>n.toFixed(1)).join(",")).join("L");
+  const add=(cls,d)=>{const e=document.createElementNS(NS,"path");e.setAttribute("class",cls);e.setAttribute("d",d);cam.appendChild(e);};
+  lines.filter(l=>l.c==="sea"||l.c==="topo").forEach(l=>add(l.c,dLine(l.p)));
+  add("blk",blocks.map(dPoly).join(""));
+  add("old",old.map(dPoly).join(""));
+  lines.filter(l=>l.c!=="sea"&&l.c!=="topo").forEach(l=>add(l.c,dLine(l.p)));
+
+  // ---- cámara ----
+  const SPOTS=[
+    {at:[10.2,8.2],  name:"Glòries",                    ll:"41.4036° N · 2.1874° E"},
+    {at:[3.9,21.1],  name:"Diagonal · Passeig de Gràcia", ll:"41.3958° N · 2.1590° E"},
+    {at:[SF[0]+.5,SF[1]+.5], name:"Eixample · Sagrada Família", ll:"41.4036° N · 2.1744° E"},
+    {at:[12.6,22.6], name:"Ciutat Vella",               ll:"41.3833° N · 2.1767° E"},
+  ];
+  const cases=[...document.querySelectorAll("main .case")];
+  let keys=[], camNow=null;
+  const mobile=()=>innerWidth<=760;
+  // la zona queda en la columna de los números, a la izquierda del texto
+  const anchor=()=>{if(mobile()||!cases[0])return [innerWidth*.5,innerHeight*.34];
+    const r=cases[0].firstElementChild.getBoundingClientRect();return [r.left+r.width/2,innerHeight*.56];};
+  function layout(){
+    const W=innerWidth,H=innerHeight;
+    // vista general: la ciudad llena toda la pantalla
+    const over={c:toW([8,18]),z:Math.max(W,H)/(30*P),a:[W*.5,H*.5]};
+    const zc=mobile()?W/(6*P):Math.max(W,H)/(11*P);
+    keys=[{y:0,...over,spot:-1}];
+    // al cargar se ve la ciudad entera; cada caso llega a su zona cuando su título pasa por el centro
+    const tops=cases.map(el=>el.getBoundingClientRect().top+scrollY);
+    const maxY=document.documentElement.scrollHeight-H-4;
+    cases.forEach((el,k)=>{const s=SPOTS[k%SPOTS.length],prev=keys[keys.length-1].y;
+      let y=Math.min(tops[k]-H*.5,maxY-(cases.length-1-k)*40);
+      if(k===0)y=Math.max(y,Math.min(H*.25,(tops[1]?tops[1]-H*.5:H)*.5));
+      keys.push({y:Math.max(y,prev+40),c:toW(s.at),z:zc,a:anchor(),spot:k});});
+  }
+  const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  function target(){
+    const y=scrollY;let k=0;while(k<keys.length-1&&y>keys[k+1].y)k++;
+    const A=keys[k],Bk=keys[Math.min(k+1,keys.length-1)];
+    const t=Bk===A?0:Math.min(1,Math.max(0,(y-A.y)/(Bk.y-A.y))),e=easeIO(t);
+    // vuelo: entre dos zonas la cámara se aleja un poco y vuelve a acercarse
+    const dip=(A.spot>=0&&Bk.spot>=0)?.55*Math.sin(Math.PI*e):0;
+    const lz=Math.log(A.z)+(Math.log(Bk.z)-Math.log(A.z))*e-dip;
+    return {c:[A.c[0]+(Bk.c[0]-A.c[0])*e,A.c[1]+(Bk.c[1]-A.c[1])*e],z:Math.exp(lz),
+            a:[A.a[0]+(Bk.a[0]-A.a[0])*e,A.a[1]+(Bk.a[1]-A.a[1])*e],near:e<.5?A:Bk,close:Math.abs(e-.5)*2};
+  }
+
+  function frame(){
+    const T=target();
+    if(dive){                                     // entrar en un caso: la cámara baja hacia la ciudad
+      const e=easeIO(Math.min(1,(performance.now()-dive.t)/1200)),W=innerWidth,H=innerHeight;
+      camNow={c:[dive.c[0]+(dive.to[0]-dive.c[0])*e,dive.c[1]+(dive.to[1]-dive.c[1])*e],
+              z:Math.exp(Math.log(dive.z)+(Math.log(Math.max(W,H)/1500)-Math.log(dive.z))*e),
+              a:[dive.a[0]+(W/2-dive.a[0])*e,dive.a[1]+(H/2-dive.a[1])*e]};
+      const m=v=>(v+(1-v)*e).toFixed(3);
+      svg.style.webkitMaskImage=svg.style.maskImage=`linear-gradient(90deg,#000 0%,rgba(0,0,0,${m(.85)}) 8%,rgba(0,0,0,${m(.3)}) 26%,rgba(0,0,0,${m(.2)}) 100%)`;
+      if(e>=1&&!dive.gone){dive.gone=1;location.href=dive.href;}
+    }
+    else if(!camNow||reduce) camNow={c:T.c.slice(),z:T.z,a:T.a.slice()};
+    else{const k=.04;/* la cámara sigue al scroll con calma */camNow.c[0]+=(T.c[0]-camNow.c[0])*k;camNow.c[1]+=(T.c[1]-camNow.c[1])*k;
+      camNow.z*=Math.exp((Math.log(T.z)-Math.log(camNow.z))*k);camNow.a[0]+=(T.a[0]-camNow.a[0])*k;camNow.a[1]+=(T.a[1]-camNow.a[1])*k;}
+    cam.setAttribute("transform",`translate(${camNow.a[0].toFixed(1)},${camNow.a[1].toFixed(1)}) scale(${camNow.z.toFixed(5)}) translate(${(-camNow.c[0]).toFixed(1)},${(-camNow.c[1]).toFixed(1)})`);
+    requestAnimationFrame(frame);
+  }
+  // al abrir el caso 01 se entra en la ciudad (la página siguiente empieza en este mismo plano)
+  let dive=null;
+  addEventListener("click",e=>{
+    const a=e.target.closest&&e.target.closest('a[href="case-derc.html"]');
+    if(!a||reduce||!camNow||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();e.stopPropagation();if(dive)return;
+    dive={t:performance.now(),c:camNow.c.slice(),z:camNow.z,a:camNow.a.slice(),to:toW([SF[0]+.5,SF[1]+.5]),href:a.href};
+    document.querySelectorAll("main,footer,.top").forEach(el=>{el.style.transition="opacity .6s ease";el.style.opacity=0;});
+  },true);
+  addEventListener("pageshow",e=>{if(e.persisted&&dive){dive=null;svg.style.maskImage=svg.style.webkitMaskImage="";
+    document.querySelectorAll("main,footer,.top").forEach(el=>el.style.opacity="");}});
+  layout(); addEventListener("resize",layout); addEventListener("load",layout);
+  document.fonts&&document.fonts.ready.then(layout);
+  requestAnimationFrame(frame);
+})();
+</script>
 <script>
 // aparición escalonada de los bloques
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
@@ -154,6 +366,198 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 function fit(){document.querySelectorAll(".contact-big").forEach(p=>{p.style.fontSize="100px";const w=p.parentElement.clientWidth,s=p.scrollWidth;p.style.fontSize=Math.min(80,100*w/s*.98)+"px";});}
 fit();addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(fit);
 document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=Math.min(i,6)*70+"ms";io.observe(el);});
+</script><!-- transición: el artefacto del índice lleva de una sección a otra -->
+<svg id="art-fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;visibility:hidden"></svg>
+<style>
+  #art-fx polygon{fill:#f3f2ee;stroke:#111;stroke-width:.75;stroke-linejoin:round}
+  #art-fx line{stroke:#111;stroke-width:.7;stroke-linecap:round}
+  #art-fx .d line{stroke-dasharray:4 4;stroke-width:.6;animation:artflow 1.4s linear infinite}
+  #art-fx .c polygon{stroke-width:1}
+  @keyframes artflow{to{stroke-dashoffset:-16}}
+</style>
+<script>
+(function(){
+  const fx=document.getElementById("art-fx"),NS="http://www.w3.org/2000/svg";
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY="mdz-art";
+  // nivel del artefacto que ocupa cada sección (0 arriba … 2 abajo)
+  const LEVEL={"about.html":0,"case-studies.html":1,"case-derc.html":1,"contact.html":2};
+  const pageOf=h=>(h||"").split("#")[0].split("?")[0].split("/").pop()||"index.html";
+  // la página actual: por su dirección, o por el enlace marcado como actual en el menú
+  const cur=document.querySelector("nav a[aria-current]"), byUrl=pageOf(location.pathname);
+  const here=(byUrl in LEVEL||!cur)?byUrl:pageOf(cur.getAttribute("href"));
+
+  // ---- misma geometría que el índice (misma semilla) ----
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const S=5,MID=4,YAW=-.75,PITCH=.5,LC=[14,8.4,2.4],J=.5;
+  const cuts=[];
+  for(let i=0;i<9;i++){const a=rnd()*Math.PI;cuts.push({p:[(rnd()*2-1)*S*.8,(rnd()*2-1)*S*.8],d:[Math.cos(a),Math.sin(a)]});}
+  function split(poly,{p,d}){
+    const side=v=>d[0]*(v[1]-p[1])-d[1]*(v[0]-p[0]);const A=[],B=[];
+    for(let i=0;i<poly.length;i++){
+      const u=poly[i],v=poly[(i+1)%poly.length],su=side(u),sv=side(v);
+      (su>=0?A:B).push(u);
+      if((su>0&&sv<0)||(su<0&&sv>0)){const t=su/(su-sv);const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];A.push(q);B.push(q);}
+    }
+    return [A,B].filter(x=>x.length>=3);
+  }
+  const area=P=>P.reduce((s,v,i)=>{const w=P[(i+1)%P.length];return s+v[0]*w[1]-w[0]*v[1]},0)/2;
+  let pieces=[[[-S,-S],[S,-S],[S,S],[-S,S]]];
+  cuts.forEach(c=>{pieces=pieces.flatMap(P=>split(P,c));});
+  pieces=pieces.filter(P=>Math.abs(area(P))>.25).map(P=>{
+    if(area(P)<0)P=P.slice().reverse();
+    const cx=P.reduce((s,v)=>s+v[0],0)/P.length, cz=P.reduce((s,v)=>s+v[1],0)/P.length;
+    return {P:P.map(v=>[cx+(v[0]-cx)*.9,cz+(v[1]-cz)*.9])};
+  });
+  function prism(P,y0,y1,dx=0,dz=0){
+    const top=P.map(v=>[v[0]+dx,y1,v[1]+dz]), bot=P.map(v=>[v[0]+dx,y0,v[1]+dz]);
+    const faces=[top.slice().reverse(),bot];
+    for(let i=0;i<P.length;i++){const j=(i+1)%P.length;faces.push([top[i],top[j],bot[j],bot[i]]);}
+    return {faces,top,bot};
+  }
+  const layers=[0,1,2].map(()=>({faces:[],lines:[]})),dashes=[],Y0=14;
+  for(let i=0;i<22;i++){
+    const a=rnd()*Math.PI, o=(rnd()*2-1)*S*.9, l=S*(1+rnd()*.6), nx=-Math.sin(a), nz=Math.cos(a), cx=nx*o, cz=nz*o;
+    layers[0].lines.push([[cx-Math.cos(a)*l,Y0,cz-Math.sin(a)*l],[cx+Math.cos(a)*l,Y0,cz+Math.sin(a)*l]]);
+  }
+  const slab=pieces.map(k=>{const h=1.3+rnd()*.5;const pr=prism(k.P,8-h*.3,8+h*.7);layers[1].faces.push(...pr.faces);return pr;});
+  pieces.forEach((k,i)=>{ if(rnd()<.3) return;
+    const y=1.2+rnd()*.9, h=.8+rnd()*.9, pr=prism(k.P,y,y+h,(rnd()-.5)*.6,(rnd()-.5)*.6);
+    layers[2].faces.push(...pr.faces); dashes.push([slab[i].bot[0],pr.top[0]]);
+  });
+  layers[0].lines.slice(0,7).forEach((l,i)=>{ const p=slab[(i*3)%slab.length].top[0]; dashes.push([[p[0],Y0,p[2]],p]); });
+  const CUBE=prism([[-S,-S],[S,-S],[S,S],[-S,S]],2.5,9.1).faces;   // el bloque entero (ya con las capas juntas)
+
+  // ---- dibujo ----
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
+  const bg=el("rect",{x:0,y:0,width:"100%",height:"100%",fill:"#f3f2ee"},fx);
+  const dashG=el("g",{class:"d"},fx);
+  dashes.forEach(d=>d.el=el("line",{},dashG));
+  const G=layers.map(()=>el("g",{}));
+  [2,1,0].forEach(i=>fx.appendChild(G[i]));
+  layers.forEach((L,i)=>{
+    L.faces=L.faces.map(f=>({v:f,el:el("polygon",{},G[i])}));
+    L.lines=L.lines.map(l=>({v:l,el:el("line",{},G[i])}));
+  });
+  const cubeG=el("g",{class:"c"},fx), cubeF=CUBE.map(f=>({v:f,el:el("polygon",{},cubeG)}));
+  function proj([x,y,z],c,raw){
+    if(!raw) y=MID+(y-MID)*c.explode;
+    const ca=Math.cos(c.yaw),sa=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+    const x1=x*ca-z*sa, z1=x*sa+z*ca, y2=y*cp-z1*sp, z2=y*sp+z1*cp, F=(MID+(c.F-MID)*c.explode)*cp;
+    return [c.cx+x1*c.scale, c.cy-(y2-F)*c.scale, z2];
+  }
+  const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const setLine=(e,a,b)=>{e.setAttribute("x1",a[0].toFixed(1));e.setAttribute("y1",a[1].toFixed(1));e.setAttribute("x2",b[0].toFixed(1));e.setAttribute("y2",b[1].toFixed(1));};
+  const facing=P=>{let s=0;for(let k=0;k<P.length;k++){const q=P[(k+1)%P.length];s+=P[k][0]*q[1]-q[0]*P[k][1];}return s<-.5;};
+  function draw(c){
+    fx.style.opacity=c.op; bg.style.opacity=c.bg; dashG.style.opacity=c.dash;
+    dashes.forEach(d=>setLine(d.el,proj(d[0],c),proj(d[1],c)));
+    layers.forEach((L,i)=>{
+      G[i].style.opacity=c["o"+i];
+      L.lines.forEach(l=>setLine(l.el,proj(l.v[0],c),proj(l.v[1],c)));
+      const vis=[];
+      L.faces.forEach(f=>{
+        const P=f.v.map(v=>proj(v,c));
+        if(!facing(P)){f.el.style.display="none";return;}
+        f.el.style.display="";f.el.setAttribute("points",pts(P));
+        f.d=P.reduce((t,p)=>t+p[2],0)/P.length; vis.push(f);
+      });
+      vis.sort((a,b)=>a.d-b.d).forEach(f=>G[i].appendChild(f.el));
+    });
+    cubeG.style.opacity=c.cube; cubeG.style.display=c.cube>0?"":"none";
+    if(c.cube>0) cubeF.forEach(f=>{const P=f.v.map(v=>proj(v,c,true));
+      f.el.style.display=facing(P)?"":"none"; if(facing(P)) f.el.setAttribute("points",pts(P));});
+  }
+
+  // ---- vistas ----
+  const Wd=()=>innerWidth,Hd=()=>innerHeight;
+  const base=()=>({yaw:YAW,pitch:PITCH,explode:1,scale:Math.min(Wd()/22,Hd()/31),cx:Wd()/2,cy:Hd()/2,F:MID,
+                   o0:1,o1:1,o2:1,dash:1,cube:0,bg:0,op:1});
+  const set=(c,o)=>Object.assign({},c,o);
+  // vista de un nivel: el artefacto de perfil, centrado en ese nivel y los demás apagados
+  function levelView(l){const c=base();c.scale*=1.6;c.F=LC[l];c.bg=1;c.dash=.25;
+    for(let k=0;k<3;k++)c["o"+k]=k===l?1:.1;return c;}
+  // las capas se juntan en el centro de la pantalla (aún sin el bloque)
+  const joined=c=>set(c,{explode:J,F:MID+1.8/J,cx:Wd()/2,cy:Hd()/2,pitch:PITCH,
+                          yaw:YAW+Math.round((c.yaw-YAW)/(Math.PI/2))*(Math.PI/2),o0:0,o1:1,o2:1,dash:0});
+
+  const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
+  function tween(a,b,ms,ease){
+    return new Promise(res=>{const t0=performance.now();
+      (function f(now){const t=Math.min(1,Math.max(0,(now-t0)/ms)),k=(ease||easeIO)(t),c={};
+        for(const key in b)c[key]=a[key]+(b[key]-a[key])*k;
+        draw(c); t<1?requestAnimationFrame(f):res(c);})(t0);});
+  }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const show=()=>{fx.style.visibility="visible";};
+  const hide=()=>{fx.style.visibility="hidden";fx.style.pointerEvents="none";};
+  // el bloque ya formado se apaga y queda solo el papel
+  async function cubeAway(c){
+    c=await tween(c,set(c,{cube:1}),260,easeOut); await wait(220);
+    return tween(c,set(c,{bg:1,cube:0,o0:0,o1:0,o2:0,dash:0}),420,easeOut);
+  }
+  let busy=false;
+
+  // ---- salir ----
+  window.goTo=async function(href){
+    if(reduce){location.href=href;return;}
+    if(busy)return; busy=true;
+    const li=LEVEL[here], lj=LEVEL[pageOf(href)];
+    show(); fx.style.pointerEvents="auto";
+    let c, mode={m:"plain"};
+    if(window.artifactCamera){
+      // desde el índice: las capas se juntan en un bloque entero, que se apaga, y entra la sección
+      c=window.artifactCamera(); c.bg=0; c.op=1; draw(c);
+      window.onArtifactLeave&&window.onArtifactLeave();
+      c=await tween(c,joined(c),900);
+      await cubeAway(c);
+    }else if(li!==undefined){
+      // desde una sección: se ve su nivel del artefacto
+      const a=levelView(li); a.op=0; draw(a);
+      c=await tween(a,set(a,{op:1}),300,easeOut);
+      if(lj!==undefined){
+        // sube o baja hasta el nivel de destino y la sección nueva aparece desde ahí
+        if(lj!==li) c=await tween(c,levelView(lj),600+260*Math.abs(lj-li));
+        mode={m:"level",l:lj};
+      }else{
+        // vuelve al índice: las capas se juntan en el bloque
+        c=await tween(c,joined(set(base(),{bg:1})),850);
+        await cubeAway(c);
+      }
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:0,op:1}); draw(a);
+      await tween(a,set(a,{bg:1}),380,easeOut);
+    }
+    sessionStorage.setItem(KEY,JSON.stringify(mode)); location.href=href;
+  };
+
+  // ---- entrar ----
+  function enter(){
+    const raw=sessionStorage.getItem(KEY); if(!raw)return; sessionStorage.removeItem(KEY);
+    if(reduce)return;
+    let mode={m:"plain"}; try{mode=JSON.parse(raw)||mode;}catch(e){}
+    show();
+    if(mode.m==="level"&&LEVEL[here]===mode.l){
+      // el nivel del artefacto se desvanece y deja ver la sección
+      const a=levelView(mode.l); draw(a);
+      tween(a,set(a,{op:0}),650,easeOut).then(hide);
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:1}); draw(a);
+      tween(a,set(a,{bg:0}),520,easeOut).then(hide);
+    }
+  }
+
+  document.addEventListener("click",e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest&&e.target.closest("a");if(!a)return;
+    const href=a.getAttribute("href")||a.getAttribute("xlink:href");
+    if(!href||a.target==="_blank"||!/^[\w-]+\.html(#.*)?$/.test(href)||pageOf(href)==="derc-report.html")return;
+    e.preventDefault();goTo(href);
+  });
+  // al volver atrás con la caché del navegador, la pantalla no puede quedarse tapada
+  addEventListener("pageshow",ev=>{if(ev.persisted){busy=false;hide();}});
+  enter();
+})();
 </script>
 </body>
 </html>

@@ -43,7 +43,7 @@ main{padding:0 32px;max-width:1280px;margin:0 auto}
 .stack .t.main{-webkit-mask-image:none;mask-image:none}
 .t i{display:block;font-family:var(--italic);font-style:italic;font-weight:400;letter-spacing:-.01em;word-spacing:.6em}
 .t b{display:block;font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:.98}
-.t.main{font-size:clamp(34px,5.2vw,82px);top:50%;transform:translateY(-50%)}
+.t.main{font-size:clamp(34px,4.6vw,72px);top:50%;transform:translateY(-50%)}
 .t.ghost{color:#dcdad4;pointer-events:none}
 .hero-meta{align-self:end;padding-bottom:9vh}
 .hero-meta .en{font-family:var(--italic);font-style:italic;font-weight:400;font-size:clamp(22px,2.2vw,32px);line-height:1.1;margin:0 0 22px}
@@ -52,6 +52,21 @@ main{padding:0 32px;max-width:1280px;margin:0 auto}
 .facts dd{margin:0}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px}
 
+/* ---------- portada: la primera vista, con la ciudad detrás ---------- */
+.hero{position:relative;min-height:calc(100vh - 96px);display:flex;align-items:center}
+.hero-text{width:min(620px,100%);padding:2vh 0 10vh}
+.hero .crumb{margin:0 0 2vh}
+.stack{position:relative;height:clamp(220px,34vh,340px);overflow:hidden}
+.hero .en{font-family:var(--italic);font-style:italic;font-weight:400;font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:6px 0 14px}
+.pitch{font-size:16px;line-height:1.5;max-width:30em;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:0 0 30px}
+.go{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;padding:14px 22px;border-radius:999px}
+.go::after{content:"↓";display:inline-block;transition:transform .3s ease}
+.go:hover::after{transform:translateY(3px)}
+.fs{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.fs:hover{border-color:var(--ink)}
+.report{padding:4vh 0 6vh;scroll-margin-top:90px}
+.rep-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:14px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 /* ---------- filas editoriales ---------- */
 .row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:32px;padding:34px 0}
 .label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding-top:.4em}
@@ -184,94 +199,45 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
 
 <header class="top">
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
-  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="other-works.html">Other works</a><a href="contact.html">Contact</a></nav>
+  <nav><a href="work.html">Index</a><a href="about.html">About</a><a href="case-studies.html" aria-current="page">Case studies</a><a href="contact.html">Contact</a></nav>
 </header>
 
 <main>
-  <div class="crumb"><a href="case-studies.html">Case studies</a> / 01</div>
-
   <section class="hero">
-    <div class="stack" id="stack" aria-hidden="true"></div>
-    <div class="hero-meta reveal">
+    <div class="hero-text">
+      <div class="crumb"><a href="case-studies.html">Case studies</a> / 01</div>
+      <div class="stack" id="stack" aria-hidden="true"></div>
       <h1 class="en">Designing the experiences of tomorrow: how we live with technology.</h1>
+      <p class="pitch">An interactive report on how people live with technology at home, built from a survey of 542 people. Shown by NTT Data at Barcelona Design Week 2026.</p>
+      <div class="cta"><a class="go" href="#report" id="goReport">Explore the report</a><a class="fs" href="https://storage.googleapis.com/dxrc-web/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
       <dl class="facts">
-        <dt>Client</dt><dd>NTT Data · Digital Experience Research Center</dd>
-        <dt>Shown at</dt><dd><span class="dot"></span>Barcelona Design Week 2026</dd>
         <dt>My role</dt><dd>Research assistant: research and the interactive report</dd>
-        <dt>Format</dt><dd>Survey research, interactive web report</dd>
+        <dt>Shown at</dt><dd><span class="dot"></span>Barcelona Design Week 2026</dd>
       </dl>
     </div>
   </section>
   <h2 class="sr" style="position:absolute;left:-9999px">Diseñando las Experiencias del Mañana</h2>
 
-  <section class="row reveal"><div class="label">Overview</div>
-    <div><p class="lead">A research project on <strong>how people live with technology at home</strong>, where work, shopping, care, relationships and decisions now share the same space. The question was not <em>whether</em> we adopt new technology, but <strong>on what terms</strong>.</p></div></section>
+  <section class="report reveal" id="report">
+    <div class="rep-head"><span>The interactive report</span><span>NTT Data · Digital Experience Research Center · in Spanish</span></div>
+    <figure class="live" id="live">
+      <iframe title="Digital Experience Research Center — interactive report" data-src="https://storage.googleapis.com/dxrc-web/index.html"></iframe>
+      <button class="cover" type="button" id="liveCover"><span>Click to explore the report</span></button>
+    </figure>
+    <div class="live-bar"><span>As presented at Barcelona Design Week 2026</span><a href="https://storage.googleapis.com/dxrc-web/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+  </section>
+
+  <section class="row reveal"><div class="label">In short</div>
+    <div>
+      <p class="statement bleed">The demand isn't <i>disconnection,</i> it's <i>modulation.</i></p>
+      <div class="stats" style="margin-top:44px">
+        <div class="stat"><b class="bleed">37,6<sup>%</sup></b><span>already pay for a personal generative AI subscription.</span><small>204 of 542 people surveyed</small></div>
+        <div class="stat"><b class="bleed">8,5<sup>%</sup></b><span>haven't used AI outside work in the last year.</span><small>Only 46 of 542</small></div>
+      </div>
+    </div></section>
 
   <section class="row reveal"><div class="label">What I did</div>
-    <ul class="roles">
-      <li><small>Research</small>Took part in the research phase as part of the team, from gathering data to finding the patterns behind it.</li>
-      <li><small>Interactive report</small>Helped turn the findings into an interactive report that people could explore instead of read.</li>
-      <li><small>Exhibition</small>The result was presented by NTT Data at Barcelona Design Week 2026.</li>
-    </ul></section>
-
-  <section class="row reveal"><div class="label">The context</div>
-    <div class="stats">
-      <div class="stat"><b class="bleed">37,6<sup>%</sup></b><span>already pay for a personal generative AI subscription.</span><small>204 of 542 people surveyed</small></div>
-      <div class="stat"><b class="bleed">8,5<sup>%</sup></b><span>haven't used AI outside work in the last year.</span><small>Only 46 of 542</small></div>
-    </div></section>
-
-  <section class="row reveal"><div class="label">A voice</div>
-    <div><p class="quote">Creo que va a depender de qué enfoque se le dé a la IA y cómo termine desarrollándose. También del estilo de vida que lleve.</p>
-    <p style="margin-top:14px;font-size:13px;color:var(--mute)">"I think it'll depend on the approach AI takes and how it ends up developing. And on the lifestyle I lead." — Participant</p></div></section>
-
-  <section class="row reveal"><div class="label">Finding 01<br><br>How we live<br>with technology</div>
-    <div>
-      <div class="rings" id="rings">
-        <div class="ring" tabindex="0" data-seed="3"><canvas></canvas><div class="in"><h3><i>Integramos</i>We integrate</h3><p>Technology extends what we can do: exploring, synthesising and structuring when things get complex, without replacing our judgement.</p></div></div>
-        <div class="ring" tabindex="0" data-seed="7"><canvas></canvas><div class="in"><h3><i>Optimizamos</i>We optimise</h3><p>It solves concrete needs: less load, time and effort, while we keep the ability to review and decide.</p></div></div>
-        <div class="ring" tabindex="0" data-seed="12"><canvas></canvas><div class="in"><h3><i>Protegemos</i>We protect</h3><p>Some contexts are about keeping room for the human: autonomy, privacy, relationships. Value is also in deciding what we don't delegate.</p></div></div>
-      </div>
-      <div class="ring-note">Hover a circle · our relationship shifts depending on what is at stake</div>
-    </div></section>
-
-  <section class="row reveal"><div class="label">Finding 02</div>
-    <div><p class="statement bleed">The demand isn't <i>disconnection,</i> it's <i>modulation.</i></p>
-    <p style="margin-top:22px">Value shifts from the isolated solution to how the whole ecosystem fits together: people, routines, devices, services, companies and an ethical frame.</p></div></section>
-
-  <section class="row reveal"><div class="label">Finding 03<br><br>To orchestrate<br>is to decide</div>
-    <div class="qs">
-      <div class="q"><small>When</small><b>When does it step in?</b><span>On demand, ahead of time, or stepping back.</span></div>
-      <div class="q"><small>Who</small><b>Who acts?</b><span>People, technology and companies: who decides, executes and answers.</span></div>
-      <div class="q"><small>Autonomy</small><b>How far can it go?</b><span>From informing and recommending to executing and deciding.</span></div>
-      <div class="q"><small>Information</small><b>With what data?</b><span>Personal, shared or contextual: what it knows, shares and accesses.</span></div>
-    </div></section>
-
-  <section class="row reveal"><div class="label">Conditions for<br>living well with<br>technology</div>
-    <div class="conds">
-      <div class="cond"><span class="n">01</span><div><h4>Modular</h4><p>Technology has to be able to change how much it intervenes. What we accept today may not be what we want tomorrow.</p></div></div>
-      <div class="cond"><span class="n">02</span><div><h4>Shared</h4><p>Design for relationships, not isolated individuals. We live with different interests, permissions and responsibilities.</p></div></div>
-      <div class="cond"><span class="n">03</span><div><h4>Companion</h4><p>Guide, coordinate and support without replacing our judgement, or the bond between people.</p></div></div>
-      <div class="cond"><span class="n">04</span><div><h4>Traceable</h4><p>If we hand over decisions, we need to understand what happened: what data it used, why it acted, how to undo it.</p></div></div>
-    </div></section>
-
-  <section class="row reveal"><div class="label">Keys of the<br>research</div>
-    <ol class="keys">
-      <li>Read coexistence<small>Leer la convivencia</small></li>
-      <li>Understand the ecosystem<small>Entender el ecosistema</small></li>
-      <li>Negotiate autonomy<small>Negociar la autonomía</small></li>
-      <li>Decide what we delegate<small>Decidir qué delegamos</small></li>
-      <li>Design for permanence<small>Diseñar la permanencia</small></li>
-      <li>Define the role we want<small>Definir qué papel queremos ocupar</small></li>
-    </ol></section>
-
-  <section class="row reveal"><div class="label">The interactive<br>report</div>
-    <div>
-      <figure class="live" id="live">
-        <iframe title="Digital Experience Research Center — interactive report" data-src="derc-report.html" loading="lazy"></iframe>
-        <button class="cover" type="button" id="liveCover"><span>Explore the report here</span></button>
-      </figure>
-      <div class="live-bar"><span>As presented at Barcelona Design Week 2026 · in Spanish</span><a href="derc-report.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
-    </div></section>
+    <div><p>Part of the research team: from gathering and analysing the data to turning the findings into the interactive report shown at the exhibition.</p></div></section>
 
   <section class="row reveal"><div class="label">Team</div>
     <dl class="credits">
@@ -282,6 +248,156 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
       <div><dt>Visual identity</dt><dd>Dèlia Delgado Navinès</dd></div>
     </dl></section>
 </main>
+
+<!-- fondo de la portada: el Eixample en 3D con el trazo del cubo. Al entrar se baja del plano a la ciudad; al hacer scroll (o al volver a Case studies) se sale -->
+<canvas id="city3d" aria-hidden="true"></canvas>
+<style>
+  #city3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  @media (max-width:860px){#city3d{opacity:.4}}
+</style>
+<script>
+(function(){
+  const cv=document.getElementById("city3d"),g=cv.getContext("2d");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P=133.3,B=113,C=20,IN=27,N=9;                 // retícula, manzana, chaflán, ancho de la crujía (m)
+  const PAPER="#f3f2ee",INK="rgba(17,17,17,.82)";
+
+  // ---- geometría: octógonos en sentido antihorario ----
+  const oct=(cx,cy,s,c)=>{const h=s/2;return [[cx-h+c,cy-h],[cx+h-c,cy-h],[cx+h,cy-h+c],[cx+h,cy+h-c],[cx+h-c,cy+h],[cx-h+c,cy+h],[cx-h,cy+h-c],[cx-h,cy-h+c]];};
+  const SF=[2,-1], PARK=[[-1,1],[4,2],[-3,-3]];         // Sagrada Família y algunas manzanas con árboles
+  const items=[];
+  for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++){
+    const cx=i*P,cy=j*P,d=Math.hypot(i-SF[0],j-SF[1])/(N*1.4);
+    if(i===SF[0]&&j===SF[1]){
+      const sp=[];
+      [[-30,-36,58],[-11,-40,70],[11,-40,70],[30,-36,58],[-30,36,52],[-11,40,64],[11,40,64],[30,36,52],[0,-14,86],[0,14,80],[0,0,112]]
+        .forEach(([x,y,h])=>sp.push({x:cx+x,y:cy+y,h,s:h>100?13:h>80?10:8}));
+      items.push({t:"sf",cx,cy,d,outer:oct(cx,cy,B,C),h:9,sp});continue;
+    }
+    if(PARK.some(([a,b])=>a===i&&b===j)){
+      for(let a=0;a<4;a++)for(let b=0;b<4;b++)items.push({t:"tree",cx:cx-36+a*24+(rnd()-.5)*6,cy:cy-36+b*24+(rnd()-.5)*6,d,r:6.5});
+      continue;
+    }
+    const solid=rnd()<.14;
+    items.push({t:"blk",cx,cy,d,outer:oct(cx,cy,B,C),inner:solid?null:oct(cx,cy,B-2*IN,C*.6),h:19+Math.round(rnd()*4)*3});
+  }
+  // una calle arbolada
+  for(let x=-N*P;x<=N*P;x+=15)[-7.5,7.5].forEach(o=>{
+    const y=.5*P+o;if(Math.abs(x-SF[0]*P)<70)return;items.push({t:"tree",cx:x+(rnd()-.5)*3,cy:y,d:Math.hypot(x/P-SF[0],y/P-SF[1])/(N*1.4),r:4.2});});
+
+  // trama de puntos (semitono) para las caras en sombra
+  const dot=document.createElement("canvas");dot.width=dot.height=5;
+  {const c=dot.getContext("2d");c.fillStyle="rgba(17,17,17,.34)";c.beginPath();c.arc(2.5,2.5,1.05,0,7);c.fill();}
+  const HT=g.createPattern(dot,"repeat");
+
+  // ---- cámara ----
+  let W,H,dpr;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;}
+  size();addEventListener("resize",size);
+  const lerp=(a,b,t)=>a+(b-a)*t, clamp=x=>Math.max(0,Math.min(1,x)),
+        ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, smooth=x=>x*x*(3-2*x);
+  let cam;
+  function proj(x,y,z){
+    const dx=x-cam.fx,dy=y-cam.fy,xr=dx*cam.cy-dy*cam.sy,yr=dx*cam.sy+dy*cam.cy;
+    return [cam.ox+xr*cam.s,cam.oy-(yr*cam.sp+z*cam.cp)*cam.s];
+  }
+  const depth=(x,y)=>(x-cam.fx)*cam.sy+(y-cam.fy)*cam.cy;
+  const facing=([nx,ny])=>nx*cam.sy+ny*cam.cy;               // < 0: la cara mira hacia nosotros
+  function tone(n){                                          // luz desde delante a la izquierda
+    const nx=n[0]*cam.cy-n[1]*cam.sy,ny=facing(n),b=(-.75*nx-.66*ny+1)/2;
+    const v=Math.round(lerp(176,236,b));return [`rgb(${v},${v-1},${v-5})`,b<.5];
+  }
+  function poly(pts,fill,ht){
+    g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+    g.fillStyle=fill;g.fill();if(ht){g.fillStyle=HT;g.fill();}g.stroke();
+  }
+  function walls(ring,h,inward){
+    const show=h*cam.cp*cam.s>.6;if(!show)return;
+    for(let k=0;k<ring.length;k++){
+      const a=ring[k],b=ring[(k+1)%ring.length];let n=[b[1]-a[1],-(b[0]-a[0])];const l=Math.hypot(...n);n=[n[0]/l,n[1]/l];
+      if(inward)n=[-n[0],-n[1]];
+      if(facing(n)>=-.001)continue;
+      const [f,ht]=tone(n);poly([proj(a[0],a[1],h),proj(b[0],b[1],h),proj(b[0],b[1],0),proj(a[0],a[1],0)],f,ht||inward);
+    }
+  }
+  function block(o,h){
+    if(o.inner&&h>0){
+      poly(o.inner.map(p=>proj(p[0],p[1],0)),"#d9d7d1",true);   // patio de manzana
+      walls(o.inner,h,true);
+    }
+    walls(o.outer,h,false);
+    g.beginPath();
+    [o.outer,o.inner].forEach(r=>{if(!r)return;r.forEach((p,k)=>{const q=proj(p[0],p[1],h);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.closePath();});
+    g.fillStyle=PAPER;g.fill("evenodd");g.stroke();
+  }
+  function spire(s,base,kk){
+    const h=base+s.h*kk,a=s.s/2,b=a*.28;
+    const bot=[[s.x-a,s.y-a],[s.x+a,s.y-a],[s.x+a,s.y+a],[s.x-a,s.y+a]],top=[[s.x-b,s.y-b],[s.x+b,s.y-b],[s.x+b,s.y+b],[s.x-b,s.y+b]];
+    if(h-base>1)for(let k=0;k<4;k++){
+      const m=(k+1)%4,n=[[0,-1],[1,0],[0,1],[-1,0]][k];
+      if(facing(n)>=0)continue;
+      const [f,ht]=tone(n);poly([proj(top[k][0],top[k][1],h),proj(top[m][0],top[m][1],h),proj(bot[m][0],bot[m][1],base),proj(bot[k][0],bot[k][1],base)],f,ht);
+    }
+    const c=proj(s.x,s.y,h+3.2*kk);g.beginPath();g.arc(c[0],c[1],Math.max(1.2,3.2*cam.s),0,7);g.fillStyle=PAPER;g.fill();g.stroke();
+  }
+  function tree(o,kk){
+    const z=8*kk,c=proj(o.cx,o.cy,z),r=o.r*cam.s;
+    if(kk>.05){const b=proj(o.cx,o.cy,0);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.stroke();}
+    g.beginPath();g.arc(c[0],c[1],r,0,7);g.fillStyle="#7d7b76";g.fill();g.fillStyle=HT;g.fill();g.stroke();
+  }
+
+  // ---- estado: k = 0 plano visto desde arriba · 1 dentro de la ciudad ----
+  const t0=performance.now()+260;let exitO=0,exitTo=null,exitT=0;
+  const focus=[SF[0]*P+P*.35,SF[1]*P-P*.2];
+  function frame(now){
+    const desk=W>860;
+    const inP=reduce?1:clamp((now-t0)/3200);
+    const scrollO=clamp(scrollY/(H*.8));
+    if(exitTo){exitO=clamp((now-exitT)/1300);if(exitO>=1){const h=exitTo;exitTo=null;location.href=h;}}
+    const o=reduce?scrollO:Math.max(scrollO,ease(exitO));
+    const k=ease(inP)*(1-ease(o));
+    const op=1-smooth(clamp((o-.5)/.5));
+    cv.style.opacity=op<1?op:"";
+    if(op<=0.002){requestAnimationFrame(frame);return;}
+    const m=Math.max(W,H),idle=reduce?0:(now/1000);
+    const yaw=(45+14*k+1.5*Math.sin(idle*.06)*k)*Math.PI/180, phi=lerp(90,33,k)*Math.PI/180;
+    cam={fx:focus[0]+18*Math.sin(idle*.045)*k,fy:focus[1],sy:Math.sin(yaw),cy:Math.cos(yaw),sp:Math.sin(phi),cp:Math.cos(phi),
+         s:Math.exp(lerp(Math.log(m/1500),Math.log(m/950),k)-o*.7),ox:W/2+(desk?W*.2:0)*k,oy:H/2+H*.1*k};
+    // la parte izquierda se aclara para que el título se lea, solo una vez dentro
+    const a=v=>lerp(1,v,k).toFixed(3),mask=desk?`linear-gradient(90deg,rgba(0,0,0,${a(.12)}) 0%,rgba(0,0,0,${a(.2)}) 36%,#000 66%)`:"none";
+    cv.style.webkitMaskImage=cv.style.maskImage=mask;
+
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    g.strokeStyle=INK;g.lineWidth=.75;g.lineJoin="round";
+    const vis=[];
+    for(const it of items){
+      const p=proj(it.cx,it.cy,0),R=(it.t==="tree"?10:90)*cam.s,up=130*cam.s*cam.cp;
+      if(p[0]<-R||p[0]>W+R||p[1]<-R||p[1]>H+R+up)continue;
+      it.z=depth(it.cx,it.cy);vis.push(it);
+    }
+    vis.sort((a,b)=>b.z-a.z);
+    for(const it of vis){
+      const kk=clamp((k*1.55-it.d*.55)),e=smooth(kk);           // las manzanas suben desde la Sagrada Família hacia fuera
+      if(it.t==="tree")tree(it,e);
+      else if(it.t==="blk")block(it,it.h*e);
+      else{block(it,it.h*e);[...it.sp].sort((a,b)=>depth(b.x,b.y)-depth(a.x,a.y)).forEach(s=>spire(s,it.h*e,e));}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // volver a Case studies: primero se sale de la ciudad
+  addEventListener("click",e=>{
+    const a=e.target.closest&&e.target.closest('a[href^="case-studies.html"]');
+    if(!a||reduce||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();e.stopPropagation();
+    if(exitTo)return;exitTo=a.href;exitT=performance.now();
+    document.querySelectorAll("main,footer,.top").forEach(el=>{el.style.transition="opacity .7s ease";el.style.opacity=0;});
+  },true);
+  addEventListener("pageshow",e=>{if(e.persisted){exitTo=null;exitO=0;document.querySelectorAll("main,footer,.top").forEach(el=>el.style.opacity="");}});
+})();
+</script>
 
 <footer>
   <a class="next reveal" href="case-studies.html"><small>Back to</small><b>Case studies</b></a>
@@ -301,7 +417,7 @@ document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=M
   const html='<i>Diseñando&nbsp;&nbsp;las</i><b>Experiencias</b><b>del&nbsp;&nbsp;Mañana</b>';
   const ghosts=[[-4,-2,.7],[46,34,.55],[8,58,.62],[62,-10,.5],[30,80,.45]];
   ghosts.forEach(([x,y,s])=>{const d=document.createElement("div");d.className="t ghost";d.innerHTML=html;
-    d.style.cssText=`left:${x}%;top:${y}%;font-size:calc(clamp(34px,5.2vw,82px)*${s})`;st.appendChild(d);});
+    d.style.cssText=`left:${x}%;top:${y}%;font-size:calc(clamp(34px,4.6vw,72px)*${s})`;st.appendChild(d);});
   const m=document.createElement("div");m.className="t main";m.innerHTML=html;st.appendChild(m);
 
   // un filtro de ink bleed propio por copia, para animar cada una por separado
@@ -346,52 +462,208 @@ document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=M
   })(t0);
 })();
 
-/* ---------- anillos de partículas (azul, cian, negro) ---------- */
+/* ---------- informe: se carga al acercarse; el botón de la portada lleva directo a él ---------- */
 (function(){
-  const rings=[...document.querySelectorAll(".ring")];
-  const COLORS=[["#111111",.55],["#3a3a3a",.2],["#777777",.15],["#b5b5b5",.1]];
-  function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647;}
-  function gauss(r){return (r()+r()+r()-1.5)/1.5;}
-  const data=rings.map(el=>{
-    const r=rnd(+el.dataset.seed*977+1),dots=[];
-    for(let i=0;i<760;i++){
-      let u=r(),c=COLORS[3][0];for(const [col,p] of COLORS){if(u<p){c=col;break;}u-=p;}
-      dots.push({a:r()*Math.PI*2,d:gauss(r)*.09,z:.6+r()*1.9,c,sp:(r()-.5)*.25,ph:r()*6.28});
-    }
-    return {el,cv:el.querySelector("canvas"),dots,hover:0,target:0,ph:r()*6.28};
-  });
-  data.forEach(d=>{
-    const on=()=>d.target=1,off=()=>d.target=0;
-    d.el.addEventListener("mouseenter",on);d.el.addEventListener("mouseleave",off);
-    d.el.addEventListener("focus",on);d.el.addEventListener("blur",off);
-    d.el.addEventListener("click",()=>{d.el.classList.toggle("on");d.target=d.el.classList.contains("on")?1:0;});
-  });
-  function size(){const dpr=Math.min(2,devicePixelRatio||1);data.forEach(d=>{const w=d.cv.clientWidth;d.cv.width=w*dpr;d.cv.height=w*dpr;d.w=w;d.dpr=dpr;});}
-  size();addEventListener("resize",size);
-  let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(document.getElementById("rings"));
-  function draw(t){
-    const k=t/1000;
-    data.forEach(d=>{
-      d.hover+=(d.target-d.hover)*.06;
-      const g=d.cv.getContext("2d"),W=d.w,R=W*.43,cx=W/2,cy=W/2;
-      g.setTransform(d.dpr,0,0,d.dpr,0,0);g.clearRect(0,0,W,W);
-      const breathe=reduce?1:1+Math.sin(k*1.4+d.ph)*.025;
-      d.dots.forEach(p=>{
-        const a=p.a+(reduce?0:k*p.sp*.08);
-        const spread=1+d.hover*.6;                       // al hover el anillo se abre
-        const rr=R*breathe*(1+p.d*spread)+(reduce?0:Math.sin(k*.9+p.ph)*1.2);
-        g.fillStyle=p.c;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,p.z*(W/360),0,6.283);g.fill();
-      });
-    });
-  }
-  (function loop(t){if(vis)draw(t);if(!reduce)requestAnimationFrame(loop);})(performance.now());
-  if(reduce)draw(0);
-})();
+  const live=document.getElementById("live"),f=live.querySelector("iframe");
+  const load=()=>{if(!f.getAttribute("src"))f.src=f.dataset.src;};
+  const open=()=>{load();live.classList.add("on");};
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){load();o.disconnect();}},{rootMargin:"700px 0px"}).observe(live);
+  document.getElementById("liveCover").addEventListener("click",open);
+  document.getElementById("goReport").addEventListener("click",e=>{e.preventDefault();open();
+    document.getElementById("report").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});});
+})();</script>
+<!-- transición: el artefacto del índice lleva de una sección a otra -->
+<svg id="art-fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;visibility:hidden"></svg>
+<style>
+  #art-fx polygon{fill:#f3f2ee;stroke:#111;stroke-width:.75;stroke-linejoin:round}
+  #art-fx line{stroke:#111;stroke-width:.7;stroke-linecap:round}
+  #art-fx .d line{stroke-dasharray:4 4;stroke-width:.6;animation:artflow 1.4s linear infinite}
+  #art-fx .c polygon{stroke-width:1}
+  @keyframes artflow{to{stroke-dashoffset:-16}}
+</style>
+<script>
+(function(){
+  const fx=document.getElementById("art-fx"),NS="http://www.w3.org/2000/svg";
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY="mdz-art";
+  // nivel del artefacto que ocupa cada sección (0 arriba … 2 abajo)
+  const LEVEL={"about.html":0,"case-studies.html":1,"case-derc.html":1,"contact.html":2};
+  const pageOf=h=>(h||"").split("#")[0].split("?")[0].split("/").pop()||"index.html";
+  // la página actual: por su dirección, o por el enlace marcado como actual en el menú
+  const cur=document.querySelector("nav a[aria-current]"), byUrl=pageOf(location.pathname);
+  const here=(byUrl in LEVEL||!cur)?byUrl:pageOf(cur.getAttribute("href"));
 
-/* ---------- informe en vivo: se carga solo al pedirlo ---------- */
-document.getElementById("liveCover").addEventListener("click",()=>{
-  const f=document.querySelector("#live iframe");f.src=f.dataset.src;document.getElementById("live").classList.add("on");
-});
+  // ---- misma geometría que el índice (misma semilla) ----
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const S=5,MID=4,YAW=-.75,PITCH=.5,LC=[14,8.4,2.4],J=.5;
+  const cuts=[];
+  for(let i=0;i<9;i++){const a=rnd()*Math.PI;cuts.push({p:[(rnd()*2-1)*S*.8,(rnd()*2-1)*S*.8],d:[Math.cos(a),Math.sin(a)]});}
+  function split(poly,{p,d}){
+    const side=v=>d[0]*(v[1]-p[1])-d[1]*(v[0]-p[0]);const A=[],B=[];
+    for(let i=0;i<poly.length;i++){
+      const u=poly[i],v=poly[(i+1)%poly.length],su=side(u),sv=side(v);
+      (su>=0?A:B).push(u);
+      if((su>0&&sv<0)||(su<0&&sv>0)){const t=su/(su-sv);const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];A.push(q);B.push(q);}
+    }
+    return [A,B].filter(x=>x.length>=3);
+  }
+  const area=P=>P.reduce((s,v,i)=>{const w=P[(i+1)%P.length];return s+v[0]*w[1]-w[0]*v[1]},0)/2;
+  let pieces=[[[-S,-S],[S,-S],[S,S],[-S,S]]];
+  cuts.forEach(c=>{pieces=pieces.flatMap(P=>split(P,c));});
+  pieces=pieces.filter(P=>Math.abs(area(P))>.25).map(P=>{
+    if(area(P)<0)P=P.slice().reverse();
+    const cx=P.reduce((s,v)=>s+v[0],0)/P.length, cz=P.reduce((s,v)=>s+v[1],0)/P.length;
+    return {P:P.map(v=>[cx+(v[0]-cx)*.9,cz+(v[1]-cz)*.9])};
+  });
+  function prism(P,y0,y1,dx=0,dz=0){
+    const top=P.map(v=>[v[0]+dx,y1,v[1]+dz]), bot=P.map(v=>[v[0]+dx,y0,v[1]+dz]);
+    const faces=[top.slice().reverse(),bot];
+    for(let i=0;i<P.length;i++){const j=(i+1)%P.length;faces.push([top[i],top[j],bot[j],bot[i]]);}
+    return {faces,top,bot};
+  }
+  const layers=[0,1,2].map(()=>({faces:[],lines:[]})),dashes=[],Y0=14;
+  for(let i=0;i<22;i++){
+    const a=rnd()*Math.PI, o=(rnd()*2-1)*S*.9, l=S*(1+rnd()*.6), nx=-Math.sin(a), nz=Math.cos(a), cx=nx*o, cz=nz*o;
+    layers[0].lines.push([[cx-Math.cos(a)*l,Y0,cz-Math.sin(a)*l],[cx+Math.cos(a)*l,Y0,cz+Math.sin(a)*l]]);
+  }
+  const slab=pieces.map(k=>{const h=1.3+rnd()*.5;const pr=prism(k.P,8-h*.3,8+h*.7);layers[1].faces.push(...pr.faces);return pr;});
+  pieces.forEach((k,i)=>{ if(rnd()<.3) return;
+    const y=1.2+rnd()*.9, h=.8+rnd()*.9, pr=prism(k.P,y,y+h,(rnd()-.5)*.6,(rnd()-.5)*.6);
+    layers[2].faces.push(...pr.faces); dashes.push([slab[i].bot[0],pr.top[0]]);
+  });
+  layers[0].lines.slice(0,7).forEach((l,i)=>{ const p=slab[(i*3)%slab.length].top[0]; dashes.push([[p[0],Y0,p[2]],p]); });
+  const CUBE=prism([[-S,-S],[S,-S],[S,S],[-S,S]],2.5,9.1).faces;   // el bloque entero (ya con las capas juntas)
+
+  // ---- dibujo ----
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
+  const bg=el("rect",{x:0,y:0,width:"100%",height:"100%",fill:"#f3f2ee"},fx);
+  const dashG=el("g",{class:"d"},fx);
+  dashes.forEach(d=>d.el=el("line",{},dashG));
+  const G=layers.map(()=>el("g",{}));
+  [2,1,0].forEach(i=>fx.appendChild(G[i]));
+  layers.forEach((L,i)=>{
+    L.faces=L.faces.map(f=>({v:f,el:el("polygon",{},G[i])}));
+    L.lines=L.lines.map(l=>({v:l,el:el("line",{},G[i])}));
+  });
+  const cubeG=el("g",{class:"c"},fx), cubeF=CUBE.map(f=>({v:f,el:el("polygon",{},cubeG)}));
+  function proj([x,y,z],c,raw){
+    if(!raw) y=MID+(y-MID)*c.explode;
+    const ca=Math.cos(c.yaw),sa=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+    const x1=x*ca-z*sa, z1=x*sa+z*ca, y2=y*cp-z1*sp, z2=y*sp+z1*cp, F=(MID+(c.F-MID)*c.explode)*cp;
+    return [c.cx+x1*c.scale, c.cy-(y2-F)*c.scale, z2];
+  }
+  const pts=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const setLine=(e,a,b)=>{e.setAttribute("x1",a[0].toFixed(1));e.setAttribute("y1",a[1].toFixed(1));e.setAttribute("x2",b[0].toFixed(1));e.setAttribute("y2",b[1].toFixed(1));};
+  const facing=P=>{let s=0;for(let k=0;k<P.length;k++){const q=P[(k+1)%P.length];s+=P[k][0]*q[1]-q[0]*P[k][1];}return s<-.5;};
+  function draw(c){
+    fx.style.opacity=c.op; bg.style.opacity=c.bg; dashG.style.opacity=c.dash;
+    dashes.forEach(d=>setLine(d.el,proj(d[0],c),proj(d[1],c)));
+    layers.forEach((L,i)=>{
+      G[i].style.opacity=c["o"+i];
+      L.lines.forEach(l=>setLine(l.el,proj(l.v[0],c),proj(l.v[1],c)));
+      const vis=[];
+      L.faces.forEach(f=>{
+        const P=f.v.map(v=>proj(v,c));
+        if(!facing(P)){f.el.style.display="none";return;}
+        f.el.style.display="";f.el.setAttribute("points",pts(P));
+        f.d=P.reduce((t,p)=>t+p[2],0)/P.length; vis.push(f);
+      });
+      vis.sort((a,b)=>a.d-b.d).forEach(f=>G[i].appendChild(f.el));
+    });
+    cubeG.style.opacity=c.cube; cubeG.style.display=c.cube>0?"":"none";
+    if(c.cube>0) cubeF.forEach(f=>{const P=f.v.map(v=>proj(v,c,true));
+      f.el.style.display=facing(P)?"":"none"; if(facing(P)) f.el.setAttribute("points",pts(P));});
+  }
+
+  // ---- vistas ----
+  const Wd=()=>innerWidth,Hd=()=>innerHeight;
+  const base=()=>({yaw:YAW,pitch:PITCH,explode:1,scale:Math.min(Wd()/22,Hd()/31),cx:Wd()/2,cy:Hd()/2,F:MID,
+                   o0:1,o1:1,o2:1,dash:1,cube:0,bg:0,op:1});
+  const set=(c,o)=>Object.assign({},c,o);
+  // vista de un nivel: el artefacto de perfil, centrado en ese nivel y los demás apagados
+  function levelView(l){const c=base();c.scale*=1.6;c.F=LC[l];c.bg=1;c.dash=.25;
+    for(let k=0;k<3;k++)c["o"+k]=k===l?1:.1;return c;}
+  // las capas se juntan en el centro de la pantalla (aún sin el bloque)
+  const joined=c=>set(c,{explode:J,F:MID+1.8/J,cx:Wd()/2,cy:Hd()/2,pitch:PITCH,
+                          yaw:YAW+Math.round((c.yaw-YAW)/(Math.PI/2))*(Math.PI/2),o0:0,o1:1,o2:1,dash:0});
+
+  const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
+  function tween(a,b,ms,ease){
+    return new Promise(res=>{const t0=performance.now();
+      (function f(now){const t=Math.min(1,Math.max(0,(now-t0)/ms)),k=(ease||easeIO)(t),c={};
+        for(const key in b)c[key]=a[key]+(b[key]-a[key])*k;
+        draw(c); t<1?requestAnimationFrame(f):res(c);})(t0);});
+  }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const show=()=>{fx.style.visibility="visible";};
+  const hide=()=>{fx.style.visibility="hidden";fx.style.pointerEvents="none";};
+  // el bloque ya formado se apaga y queda solo el papel
+  async function cubeAway(c){
+    c=await tween(c,set(c,{cube:1}),260,easeOut); await wait(220);
+    return tween(c,set(c,{bg:1,cube:0,o0:0,o1:0,o2:0,dash:0}),420,easeOut);
+  }
+  let busy=false;
+
+  // ---- salir ----
+  window.goTo=async function(href){
+    if(reduce){location.href=href;return;}
+    if(busy)return; busy=true;
+    const li=LEVEL[here], lj=LEVEL[pageOf(href)];
+    show(); fx.style.pointerEvents="auto";
+    let c, mode={m:"plain"};
+    if(window.artifactCamera){
+      // desde el índice: las capas se juntan en un bloque entero, que se apaga, y entra la sección
+      c=window.artifactCamera(); c.bg=0; c.op=1; draw(c);
+      window.onArtifactLeave&&window.onArtifactLeave();
+      c=await tween(c,joined(c),900);
+      await cubeAway(c);
+    }else if(li!==undefined){
+      // desde una sección: se ve su nivel del artefacto
+      const a=levelView(li); a.op=0; draw(a);
+      c=await tween(a,set(a,{op:1}),300,easeOut);
+      if(lj!==undefined){
+        // sube o baja hasta el nivel de destino y la sección nueva aparece desde ahí
+        if(lj!==li) c=await tween(c,levelView(lj),600+260*Math.abs(lj-li));
+        mode={m:"level",l:lj};
+      }else{
+        // vuelve al índice: las capas se juntan en el bloque
+        c=await tween(c,joined(set(base(),{bg:1})),850);
+        await cubeAway(c);
+      }
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:0,op:1}); draw(a);
+      await tween(a,set(a,{bg:1}),380,easeOut);
+    }
+    sessionStorage.setItem(KEY,JSON.stringify(mode)); location.href=href;
+  };
+
+  // ---- entrar ----
+  function enter(){
+    const raw=sessionStorage.getItem(KEY); if(!raw)return; sessionStorage.removeItem(KEY);
+    if(reduce)return;
+    let mode={m:"plain"}; try{mode=JSON.parse(raw)||mode;}catch(e){}
+    show();
+    if(mode.m==="level"&&LEVEL[here]===mode.l){
+      // el nivel del artefacto se desvanece y deja ver la sección
+      const a=levelView(mode.l); draw(a);
+      tween(a,set(a,{op:0}),650,easeOut).then(hide);
+    }else{
+      const a=set(base(),{o0:0,o1:0,o2:0,dash:0,bg:1}); draw(a);
+      tween(a,set(a,{bg:0}),520,easeOut).then(hide);
+    }
+  }
+
+  document.addEventListener("click",e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest&&e.target.closest("a");if(!a)return;
+    const href=a.getAttribute("href")||a.getAttribute("xlink:href");
+    if(!href||a.target==="_blank"||!/^[\w-]+\.html(#.*)?$/.test(href)||pageOf(href)==="derc-report.html")return;
+    e.preventDefault();goTo(href);
+  });
+  // al volver atrás con la caché del navegador, la pantalla no puede quedarse tapada
+  addEventListener("pageshow",ev=>{if(ev.persisted){busy=false;hide();}});
+  enter();
+})();
 </script>
 </body>
 </html>
