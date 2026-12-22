@@ -77,7 +77,8 @@ p:last-child{margin-bottom:0}
 
 /* about me: frase grande + hoja tipo CV (títulos en mayúscula, listas limpias, columna derecha alineada a la derecha) */
 .cv .h{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
-.state{max-width:34em;margin:4vh 0 16vh}
+.name{margin:0 0 9vh;font-size:clamp(72px,15vw,240px);line-height:.82;font-weight:800;letter-spacing:-.05em;white-space:nowrap;filter:url(#name-bleed)}
+.state{max-width:34em;margin:2vh 0 16vh}
 .state .h{color:var(--mute);font-size:11px;letter-spacing:.06em;margin-bottom:14px}
 .big{font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:500;margin:0 0 .9em;max-width:none}
 .big strong{font-weight:700}
@@ -91,7 +92,7 @@ p:last-child{margin-bottom:0}
 .right li span{display:block}
 .lang li{display:flex;gap:14px}
 .lang li span{letter-spacing:.08em;color:var(--mute)}
-@media (max-width:760px){.cols{grid-template-columns:1fr;gap:0}.right{text-align:left;padding-top:0}.state{margin-bottom:9vh}}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:0}.right{text-align:left;padding-top:0}.state{margin-bottom:9vh}.name{font-size:19vw}}
 /* pie y navegación entre secciones */
 footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14vh 32px 32px;max-width:1280px;margin:0 auto}
 .next{display:block}
@@ -124,9 +125,20 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
   <a class="brand" href="index.html">Martí Díaz<span>UX Researcher</span></a>
   <nav><a href="work.html">Index</a><a href="about.html" aria-current="page">About</a><a href="case-studies.html">Case studies</a><a href="contact.html">Contact</a></nav>
 </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="name-bleed" x="-5%" y="-15%" width="110%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="1.4" result="b"/>
+    <feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="3.2" intercept="-1.1"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="g"/>
+    <feDisplacementMap in="t" in2="g" scale="2"/>
+  </filter>
+</svg>
 <main class="cv">
   <section class="state reveal">
-    <h1 class="h">About me</h1>
+    <h1 class="name" id="bigName">Mart&iacute; D&iacute;az</h1>
+    <h2 class="h">About me</h2>
     <p class="big">I help teams put <strong>people at the centre</strong> of what they build.</p>
     <p class="big">I listen closely, look for the why behind what people do, and turn it into products that <strong>make sense in their lives</strong>.</p>
   </section>
@@ -155,6 +167,18 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
     </div>
   </div>
 </main>
+<script>
+// el nombre entra como una mancha de tinta que se va asentando hasta quedar nítido
+(function(){
+  const f=document.getElementById("name-bleed"),b=f.querySelector("feGaussianBlur"),d=f.querySelector("feDisplacementMap"),a=f.querySelector("feFuncA"),n=document.getElementById("bigName");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const t0=performance.now(),ms=1800,ease=x=>1-Math.pow(1-x,3);
+  (function loop(t){const k=1-ease(Math.min(1,(t-t0)/ms));
+    b.setAttribute("stdDeviation",(1.4+k*9).toFixed(2));d.setAttribute("scale",(4+k*30).toFixed(1));
+    a.setAttribute("intercept",(-1.1-k*.8).toFixed(3));n.style.opacity=(1-Math.pow(k,3)).toFixed(3);
+    if(k>0)requestAnimationFrame(loop);})(t0);
+})();
+</script>
 <footer>
   <a class="next reveal" href="case-studies.html"><small>Next</small><b>Case studies</b></a>
   <div class="pg"><a href="work.html">← Back to index</a></div>
