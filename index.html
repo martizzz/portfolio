@@ -29,17 +29,18 @@
   }
 </style>
 <style>
-/* móvil: los fondos fijos llegan hasta el borde inferior (detrás de la barra del navegador);
-   el contenido respeta las áreas seguras */
+/* móvil: la página se ve entera por detrás de las barras de Safari. Safari recorta lo que es fixed,
+   así que los fondos van en el documento; el contenido respeta las áreas seguras */
 @media (max-width:860px){
-  html #mass,html #city,html #city3d,html svg#scene,html #art-fx{bottom:auto!important;height:100lvh!important}
-  html body::after{bottom:auto;height:100lvh}
+  /* color liso = tono medio del papel con grano, para que las franjas de las barras no se noten */
+  html{background:#ebeae6 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' fill='%23f3f2ee'/><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  html #art-fx:not([style*="visible"]){display:none!important}
+  html #art-fx rect{fill:#ebeae6}
   body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-  html .frame{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
-  html footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   html .id{bottom:calc(6% + env(safe-area-inset-bottom))}
   html{overflow:hidden}body{overflow:visible}
-  html #mass{position:absolute!important;top:0;left:0;right:0;bottom:auto!important;height:100lvh!important}
+  /* 100px de letras por encima (la página arranca desplazada) y de sobra por debajo */
+  html #mass{position:absolute;bottom:auto;height:calc(100vh + 320px);height:calc(100lvh + 320px)}
 }
 </style>
 </head>
@@ -145,6 +146,13 @@ function tick(now){
 }
 function start(){cancelAnimationFrame(raf);T0=0;build();if(!reduce)raf=requestAnimationFrame(tick);}
 start();addEventListener("resize",start);
+// móvil: la página arranca 100px más abajo para que haya letras también detrás de la barra de estado
+(()=>{
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
+  const small=matchMedia("(max-width:860px)");
+  const pin=()=>{const y=small.matches?100:0;if(Math.abs(scrollY-y)>1)scrollTo(0,y);};
+  pin();["load","pageshow","resize"].forEach(e=>addEventListener(e,pin));
+})();
 
 // ---- intro: descodificación al hacer hover sobre el nombre ----
 (()=>{
